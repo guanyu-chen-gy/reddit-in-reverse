@@ -244,6 +244,35 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(max-width:540px){.pairs{font-size:.9rem}.pairs th,.pairs td{padding:9px 6px}.pairs thead th{font-size:.74rem}.pairs td{font-size:.95rem}.pairs tr.key td{font-size:.9rem}.pairs tbody th{font-size:.88rem;padding-left:0}.pairs td{padding:9px 4px}}
+.budget-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.budget-head output{font:500 .95rem/1.3 var(--mono);color:var(--fg)}
+.budget input[type=range]{width:100%;margin:14px 0 2px;accent-color:var(--accent);height:28px;cursor:pointer}
+.budget .counts{margin-top:14px}
+.budget .counts b{font-variant-numeric:tabular-nums}
+#budget-chart{position:relative;margin-top:18px}
+#budget-chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+#budget-chart .axis{fill:var(--faint);font:12.5px var(--mono)}
+#budget-chart .lab{font:13px var(--mono);fill:var(--dim)}
+.ranks-wrap{margin-top:64px}
+.ranks-wrap h3{font-size:clamp(1.8rem,2.6vw,2.4rem)}
+.ranks-wrap>p{margin-top:14px;max-width:66ch}
+.ranks-wrap .toolbar{justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px}
+#ranks{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(56px,14vw,190px) minmax(0,1fr);margin-top:18px}
+#ranks ol{list-style:none;margin:0;padding:0}
+#ranks .colhead{font:500 .74rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);height:34px}
+#ranks ol:first-of-type .colhead{text-align:right}
+#ranks li button{display:flex;gap:8px;align-items:center;width:100%;height:21px;font:12.5px/1 var(--mono);color:#7d8086;white-space:nowrap;transition:color .15s,opacity .15s}
+#ranks ol:first-of-type li button{flex-direction:row-reverse;text-align:right}
+#ranks li button span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ranks li button i{font-style:normal;color:#5b5e63;font-size:11px;flex:0 0 2.2em}
+#ranks li.shared button{color:var(--fg)}
+#ranks li.shared button i{color:var(--soft)}
+#ranks.only li:not(.shared) button{opacity:.28}
+#ranks li.on button{color:var(--fg);opacity:1}
+#ranks svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ranks path{fill:none;stroke-width:1.5;transition:stroke .15s,opacity .15s}
+#rank-read{min-height:3.2em;margin-top:14px;border:0;padding:0;color:var(--dim)}
+@media(max-width:600px){#ranks li button{font-size:11px;height:20px;gap:5px}#ranks .colhead{font-size:.66rem;height:40px}}
 </style>
 </head>
 <body>
@@ -427,15 +456,28 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <details class="mini-details"><summary>How do we score a ranking?</summary><p>We sort the test hyperlinks from the highest predicted risk to the lowest and walk down the list. <strong>Precision</strong> is the share of hyperlinks so far that are positive cases. <strong>Recall</strong> is the share of all positive cases found so far. PR-AUC is the area under the curve these two trace. A random order scores about 0.01, the share of positive cases, and a perfect one scores 1.</p></details>
   </figure>
  </div>
+ <div class="ranks-wrap">
+  <h3>Two questions, <em>different evidence.</em></h3>
+  <p>Each list ranks the same 170 candidate features for one question on the training set. Lines join the 14 features that appear in both top-40 lists. Select a feature to see where it ranks for each question.</p>
+  <div class="toolbar"><span class="caption">Top 40 features for each question</span>
+   <div class="toggle" id="rankMode" role="group" aria-label="Which features to emphasise"><button aria-pressed="true">All 40</button><button aria-pressed="false">In both lists</button></div></div>
+  <div id="ranks"></div>
+  <p id="rank-read" class="note" aria-live="polite">Select a feature to compare its two ranks.</p>
+  <p class="note">Training · 405,462 original hyperlinks, 41,172 with a response · C.5.1–C.5.2<br>Features are ranked by average precision. Names starting “Last” or “Gap” describe the latest exchanges between A and B within 30 days.</p>
+ </div>
  <div class="allot">
   <div>
    <h3>Suppose we could read only <em>1% of the links.</em></h3>
    <p>We take the top 1,633 test hyperlinks from each ranking. The first uses just the number of negative links from B to A, halving their weight every 90 days. The second combines models selected on validation. A random sample of the same size would contain about 17. The simple count already finds most of what the ensemble finds.</p>
   </div>
   <div>
-   <div class="mini">Cases found out of 1,741</div>
-   <div class="counts"><div><b>≈17</b><span>Random sample</span></div><div><b>559</b><span>Weighted count</span></div><div><b>595</b><span>Selected ensemble</span></div></div>
-   <div class="note">36 more cases at the same review budget · D.1.7</div>
+   <div class="budget" id="budget">
+    <div class="budget-head"><span class="mini">Cases found out of 1,741</span><output>Top 1.0% · 1,633 hyperlinks</output></div>
+    <input type="range" min="1" max="50" value="10" step="1" aria-label="Share of test hyperlinks reviewed, from 0.1% to 5%">
+    <div class="counts"><div><b>≈17</b><span>Random sample</span></div><div><b>559</b><span>Weighted count</span></div><div><b>595</b><span>Selected ensemble</span></div></div>
+    <div id="budget-chart"></div>
+    <div class="note"><span id="budget-diff">36 more cases for the ensemble at the same review budget</span><br>Drag the slider or the chart to change the budget. Test · D.1.7</div>
+   </div>
   </div>
  </div>
  <div class="cast">
@@ -757,6 +799,88 @@ resize();window.addEventListener('resize',resize);
  });
  box.addEventListener('pointerleave',()=>tip.hidden=true);
 })();
+/* Alert budget: cases found when reviewing the top X% of test hyperlinks. Test · D.1.7 */
+(()=>{
+ const D={"n": 163289, "pos": 1741, "k": [164, 327, 490, 654, 817, 980, 1144, 1307, 1470, 1633, 1797, 1960, 2123, 2287, 2450, 2613, 2776, 2940, 3103, 3266, 3430, 3593, 3756, 3919, 4083, 4246, 4409, 4573, 4736, 4899, 5062, 5226, 5389, 5552, 5716, 5879, 6042, 6205, 6369, 6532, 6695, 6859, 7022, 7185, 7349, 7512, 7675, 7838, 8002, 8165], "ensemble": [103, 200, 257, 343, 403, 442, 480, 526, 563, 595, 625, 657, 686, 715, 749, 774, 801, 822, 853, 871, 895, 916, 929, 947, 965, 983, 994, 1005, 1015, 1031, 1045, 1063, 1079, 1093, 1105, 1120, 1129, 1142, 1148, 1156, 1164, 1178, 1190, 1196, 1203, 1209, 1220, 1227, 1231, 1236], "count": [103, 177, 241, 284, 336, 390, 442, 483, 523, 559, 589, 611, 639, 664, 682, 705, 727, 753, 777, 796, 818, 837, 855, 866, 882, 894, 899, 907, 923, 930, 935, 940, 950, 956, 965, 975, 984, 996, 1005, 1007, 1014, 1022, 1029, 1031, 1041, 1046, 1049, 1056, 1064, 1067]}, root=document.getElementById('budget'); if(!root) return;
+ const range=root.querySelector('input'), out=root.querySelector('output'), box=document.getElementById('budget-chart');
+ const [rnd,cnt,ens]=root.querySelectorAll('.counts b'), diff=document.getElementById('budget-diff');
+ const fmt=n=>n.toLocaleString('en-US'), W=440,H=210,L=38,R=116,T=12,B=30;
+ const kmax=D.k[D.k.length-1], ymax=Math.ceil(Math.max(...D.ensemble,...D.count)/200)*200;
+ const x=k=>L+(W-L-R)*k/kmax, y=v=>T+(H-T-B)*(1-v/ymax);
+ const path=a=>'M'+x(0)+','+y(0)+a.map((v,i)=>'L'+x(D.k[i]).toFixed(1)+','+y(v).toFixed(1)).join('');
+ const ns='http://www.w3.org/2000/svg';
+ let g='';
+ for(let v=0;v<=ymax;v+=200) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2c2f"/><text class="axis" x="${L-7}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let p=0;p<=5;p++){const k=Math.ceil(p/100*D.n); g+=`<text class="axis" x="${x(k)}" y="${H-B+18}" text-anchor="middle">${p}%</text>`}
+ const randEnd=kmax*D.pos/D.n;
+ const end=(a,c,t,dy)=>`<text class="lab" x="${W-R+8}" y="${y(a[a.length-1])+4+dy}" fill="${c}">${t}</text>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cases found against the share of test hyperlinks reviewed, from 0.1% to 5%, for the selected ensemble, the weighted count and a random sample.">${g}
+  <line x1="${x(0)}" y1="${y(0)}" x2="${x(kmax)}" y2="${y(randEnd)}" stroke="var(--faint)" stroke-dasharray="3 4" stroke-width="1.5"/>
+  <path d="${path(D.count)}" fill="none" stroke="var(--cool)" stroke-width="2"/>
+  <path d="${path(D.ensemble)}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  ${end(D.ensemble,'var(--fg)','Ensemble',-7)}${end(D.count,'var(--fg)','Weighted count',9)}
+  <text class="lab" x="${W-R+8}" y="${y(randEnd)+4}">Random</text>
+  <line class="cursor" y1="${T}" y2="${H-B}" stroke="var(--dim)" stroke-width="1"/>
+  <circle class="dc" r="5" fill="var(--cool)" stroke="var(--bg)" stroke-width="2"/><circle class="de" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+  <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:ew-resize"/></svg>`;
+ const svg=box.querySelector('svg'), cur=svg.querySelector('.cursor'), dc=svg.querySelector('.dc'), de=svg.querySelector('.de');
+ function set(i){
+  const k=D.k[i], e=D.ensemble[i], c=D.count[i], r=k*D.pos/D.n, d=e-c;
+  out.textContent=`Top ${(range.value/10).toFixed(1)}% · ${fmt(k)} hyperlinks`;
+  rnd.textContent='≈'+fmt(Math.round(r)); cnt.textContent=fmt(c); ens.textContent=fmt(e);
+  diff.textContent=d===0?'Both rankings find the same number of cases at this budget':`${fmt(Math.abs(d))} ${d>0?'more':'fewer'} case${Math.abs(d)===1?'':'s'} for the ensemble at the same review budget`;
+  cur.setAttribute('x1',x(k)); cur.setAttribute('x2',x(k));
+  dc.setAttribute('cx',x(k)); dc.setAttribute('cy',y(c)); de.setAttribute('cx',x(k)); de.setAttribute('cy',y(e));
+  range.setAttribute('aria-valuetext',`Top ${(range.value/10).toFixed(1)} percent: ensemble ${e}, weighted count ${c}, random about ${Math.round(r)}`);
+ }
+ range.addEventListener('input',()=>set(range.value-1));
+ const pick=ev=>{const b=svg.getBoundingClientRect(), k=((ev.clientX-b.left)/b.width*W-L)/(W-L-R)*kmax;
+  let i=0; D.k.forEach((v,j)=>{if(Math.abs(v-k)<Math.abs(D.k[i]-k)) i=j}); range.value=i+1; set(i)};
+ svg.addEventListener('pointerdown',ev=>{pick(ev);svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener('pointermove',ev=>{if(ev.buttons) pick(ev)});
+ set(range.value-1);
+})();
+/* Two rankings of the same candidates: response vs negativity given a response. Training · C.5.1–C.5.2 */
+(()=>{
+ const D={"response": [{"f": "B to A Older Links", "r": 1}, {"f": "Observed vs expected", "r": 2}, {"f": "B to A last contact", "r": 3}, {"f": "B to A Recent Links", "r": 4}, {"f": "Degree-weighted paths", "r": 5}, {"f": "Negative share within pair", "r": 6}, {"f": "PageRank-weighted paths", "r": 7}, {"f": "Share of B outgoing", "r": 8}, {"f": "Days since B to A all", "r": 9}, {"f": "Had response", "r": 10}, {"f": "Pair Response Rate", "r": 11}, {"f": "Share of A incoming", "r": 12}, {"f": "Pair Hyperlinks with a Response", "r": 13}, {"f": "Source Response Rate", "r": 14}, {"f": "Pair Negative Given a Response", "r": 15}, {"f": "B to A Links 7d", "r": 16}, {"f": "Last link was B to A", "r": 17}, {"f": "Two-step paths", "r": 18}, {"f": "Target Response Rate", "r": 19}, {"f": "B to A Links weekly share", "r": 20}, {"f": "Direction balance", "r": 21}, {"f": "Last two links alternate", "r": 22}, {"f": "B to A Older Negative", "r": 23}, {"f": "Hours since last link", "r": 24}, {"f": "Gap between last two links", "r": 25}, {"f": "Source Negative Given a Response", "r": 26}, {"f": "B to A Links 3d", "r": 27}, {"f": "A to B, then B to A", "r": 28}, {"f": "Source received Links", "r": 29}, {"f": "A to B last contact", "r": 30}, {"f": "Character Count Without Whitespace", "r": 31}, {"f": "Pair age", "r": 32}, {"f": "Character Count", "r": 33}, {"f": "Word Count", "r": 34}, {"f": "Unique Word Count", "r": 35}, {"f": "Source Hyperlinks with a Response", "r": 36}, {"f": "Long Word Count", "r": 37}, {"f": "Target Negative Reverse-Link Rate", "r": 38}, {"f": "Unique Stopword Count", "r": 39}, {"f": "Days since A to B all", "r": 40}], "negative": [{"f": "B to A Older Negative", "r": 1}, {"f": "Target sent Negative", "r": 2}, {"f": "B negative share elsewhere", "r": 3}, {"f": "PageRank-weighted paths", "r": 4}, {"f": "Target Negative Reverse-Link Rate", "r": 5}, {"f": "Target Negative Given a Response", "r": 6}, {"f": "Target sent Links", "r": 7}, {"f": "Common neighbours", "r": 8}, {"f": "Source sent Negative", "r": 9}, {"f": "Two-step paths", "r": 10}, {"f": "Source Completed Hyperlinks", "r": 11}, {"f": "Source sent Links", "r": 12}, {"f": "B to A Recent Negative", "r": 13}, {"f": "Source Negative Given a Response", "r": 14}, {"f": "A negative share elsewhere", "r": 15}, {"f": "Negative share within pair", "r": 16}, {"f": "Source received Negative", "r": 17}, {"f": "Days since B to A negative", "r": 18}, {"f": "A to B Older Negative", "r": 19}, {"f": "Pair Negative Reverse-Link Rate", "r": 20}, {"f": "Had negative reverse link", "r": 21}, {"f": "Pair Negative Given a Response", "r": 22}, {"f": "Target received Negative", "r": 23}, {"f": "B to A Older Links", "r": 24}, {"f": "Source Negative Reverse-Link Rate", "r": 25}, {"f": "Source Hyperlinks with a Response", "r": 26}, {"f": "B to A Negative weekly share", "r": 27}, {"f": "Source received Links", "r": 28}, {"f": "Source Response Rate", "r": 29}, {"f": "VADER Negative", "r": 30}, {"f": "B to A Recent Links", "r": 31}, {"f": "A to B Recent Negative", "r": 32}, {"f": "B to A Negative 7d", "r": 33}, {"f": "Days since A to B negative", "r": 34}, {"f": "Special Character Fraction", "r": 35}, {"f": "Direction balance", "r": 36}, {"f": "Degree-weighted paths", "r": 37}, {"f": "Target Hyperlinks with a Response", "r": 38}, {"f": "VADER Compound", "r": 39}, {"f": "Last link was negative", "r": 40}], "shared": ["B to A Older Links", "B to A Recent Links", "Degree-weighted paths", "Negative share within pair", "PageRank-weighted paths", "Source Response Rate", "Pair Negative Given a Response", "Two-step paths", "Direction balance", "B to A Older Negative", "Source Negative Given a Response", "Source received Links", "Source Hyperlinks with a Response", "Target Negative Reverse-Link Rate"], "info": {"Source Response Rate": [14, 29], "Long Word Count": [37, 158], "Source Completed Hyperlinks": [170, 11], "Last link was B to A": [17, 77], "Observed vs expected": [2, 53], "Gap between last two links": [25, 55], "Source received Links": [29, 28], "Two-step paths": [18, 10], "A to B Older Negative": [151, 19], "Had response": [10, 71], "Degree-weighted paths": [5, 37], "B to A Recent Links": [4, 31], "B to A Negative weekly share": [59, 27], "Days since A to B negative": [132, 34], "Character Count": [33, 167], "Target received Negative": [65, 23], "Negative share within pair": [6, 16], "Source sent Links": [169, 12], "Pair age": [32, 62], "B to A Negative 7d": [73, 33], "Target Hyperlinks with a Response": [51, 38], "Direction balance": [21, 36], "Unique Word Count": [35, 166], "Source Negative Given a Response": [26, 14], "Special Character Fraction": [70, 35], "Word Count": [34, 168], "A negative share elsewhere": [52, 15], "Pair Hyperlinks with a Response": [13, 79], "Pair Negative Given a Response": [15, 22], "Share of A incoming": [12, 111], "B to A Links 7d": [16, 58], "Hours since last link": [24, 54], "A to B Recent Negative": [131, 32], "A to B last contact": [30, 89], "Days since B to A all": [9, 49], "Source Hyperlinks with a Response": [36, 26], "B to A Older Negative": [23, 1], "B to A Links weekly share": [20, 103], "Last link was negative": [125, 40], "Unique Stopword Count": [39, 145], "Had negative reverse link": [49, 21], "Common neighbours": [72, 8], "Days since B to A negative": [50, 18], "B to A Links 3d": [27, 91], "Pair Negative Reverse-Link Rate": [63, 20], "VADER Negative": [166, 30], "Target Negative Given a Response": [47, 6], "Source sent Negative": [74, 9], "Source received Negative": [64, 17], "Target Response Rate": [19, 64], "Last two links alternate": [22, 108], "Days since A to B all": [40, 96], "Source Negative Reverse-Link Rate": [54, 25], "A to B, then B to A": [28, 121], "B to A Older Links": [1, 24], "B to A Recent Negative": [44, 13], "Target sent Links": [48, 7], "Share of B outgoing": [8, 42], "B negative share elsewhere": [71, 3], "VADER Compound": [42, 39], "PageRank-weighted paths": [7, 4], "Character Count Without Whitespace": [31, 165], "B to A last contact": [3, 45], "Target sent Negative": [69, 2], "Target Negative Reverse-Link Rate": [38, 5], "Pair Response Rate": [11, 72]}, "total": 170}, root=document.getElementById('ranks'); if(!root) return;
+ const read=document.getElementById('rank-read'), ord=n=>n+(['th','st','nd','rd'][(n%100-n%10===10)?0:(n%10<4?n%10:0)]||'th');
+ const shared=new Set(D.shared), lists=[D.response,D.negative], cols=[];
+ const heads=['Will B link back?','If so, will a link be negative?'];
+ lists.forEach((rows,c)=>{
+  const ol=document.createElement('ol'); ol.setAttribute('aria-label',heads[c]);
+  ol.innerHTML=`<div class="colhead">${heads[c]}</div>`+rows.map(r=>`<li class="${shared.has(r.f)?'shared':''}" data-f="${r.f.replace(/"/g,'&quot;')}"><button type="button" title="${r.f}"><span>${r.f}</span><i>${r.r}</i></button></li>`).join('');
+  cols.push(ol);
+ });
+ const mid=document.createElement('div'), svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('aria-hidden','true');
+ root.append(cols[0],mid,cols[1],svg);
+ const byName=c=>Object.fromEntries([...cols[c].querySelectorAll('li')].map(li=>[li.dataset.f,li]));
+ const L=byName(0), R=byName(1); let focus=null;
+ function draw(){
+  const b=root.getBoundingClientRect(), x0=mid.getBoundingClientRect().left-b.left, x1=x0+mid.offsetWidth;
+  svg.innerHTML=D.shared.map(f=>{
+   const a=L[f].getBoundingClientRect(), z=R[f].getBoundingClientRect(), ya=a.top-b.top+a.height/2, yz=z.top-b.top+z.height/2, m=(x0+x1)/2;
+   const on=focus===f, dim=focus&&!on;
+   return `<path d="M${x0+4},${ya} C${m},${ya} ${m},${yz} ${x1-4},${yz}" stroke="${on?'var(--soft)':'var(--accent)'}" stroke-width="${on?2.5:1.5}" opacity="${dim?.18:.85}"/>`;
+  }).join('');
+ }
+ function show(f){
+  focus=f; root.querySelectorAll('li').forEach(li=>li.classList.toggle('on',li.dataset.f===f));
+  const info=D.info[f];
+  read.innerHTML=f?`<strong>${f}</strong> ranks <strong>${ord(info[0])}</strong> of ${D.total} for a response and <strong>${ord(info[1])}</strong> for a negative link given a response.${shared.has(f)?' It is in both top-40 lists.':''}`:read.dataset.idle;
+  draw();
+ }
+ read.dataset.idle=read.innerHTML;
+ root.addEventListener('pointerover',e=>{const li=e.target.closest('li'); if(li) show(li.dataset.f)});
+ root.addEventListener('pointerleave',()=>show(null));
+ root.addEventListener('focusin',e=>{const li=e.target.closest('li'); if(li) show(li.dataset.f)});
+ root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)) show(null)});
+ document.querySelectorAll('#rankMode button').forEach((btn,i,all)=>btn.addEventListener('click',()=>{
+  all.forEach(o=>o.setAttribute('aria-pressed',String(o===btn))); root.classList.toggle('only',i===1); draw();
+ }));
+ new ResizeObserver(draw).observe(root); draw();
+})();
+
 </script>
 </body>
 </html>
