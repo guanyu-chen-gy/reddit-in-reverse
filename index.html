@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Predictable Hostility · Reddit in Reverse</title>
+<meta name="description" content="Can a subreddit’s past exchanges tell us when it will link back negatively? An interactive data story from EPFL Applied Data Analysis, 2026.">
+<style>
+:root{color-scheme:dark;--bg:#101113;--fg:#f7f5ef;--dim:#bcbcc0;--faint:#999da3;--line:#333538;--accent:#ff603b;--soft:#ff8565;--cool:#92b9c8;--serif:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--width:min(87%,1280px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+button,a{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--soft);outline-offset:5px}
+svg{vertical-align:middle;flex-shrink:0}
+p,h1,h2,h3,figure{margin:0}
+p{color:var(--dim);text-wrap:pretty}
+p+p{margin-top:1.1em}
+strong{font-weight:600;color:var(--fg)}
+::selection{background:#ff633b;color:#111}
+.wrap{width:var(--width);margin:auto}
+.top{background:rgba(16,17,19,.96);position:sticky;top:0;z-index:12;border-bottom:1px solid var(--line)}
+.top .wrap,.brand,nav,.method,.intro-actions,.stats,.stat,.eyebrow,.section-title,.toolbar,.foot,.toggle,.close,.allot,.legend,.tools{display:flex;align-items:center}
+.top .wrap{height:76px;justify-content:space-between;gap:20px}
+.brand{font-size:1.12rem;letter-spacing:-.045em;font-weight:650;gap:11px;white-space:nowrap}
+.brand svg{width:35px;height:35px}
+nav{gap:clamp(22px,3vw,46px);height:100%;margin-left:-4%}
+nav a{white-space:nowrap;display:flex;align-items:center;height:100%;position:relative;color:var(--dim);font-size:.92rem;transition:color .2s}
+nav a:hover,nav a[aria-current]{color:var(--fg)}
+nav a[aria-current]:after{content:"";position:absolute;bottom:-1px;height:2px;background:var(--accent);width:100%}
+.method{min-height:40px;padding:0 17px;border-radius:30px;border:1px solid #515356;gap:9px;font-size:.9rem}
+.method:hover,.close:hover{background:#28282b;border-color:var(--dim)}
+
+.hero{overflow:hidden}
+.hero-inner{display:grid;grid-template-columns:45% 55%;align-items:center;min-height:clamp(555px,45.6vw,690px);position:relative}
+.lede{padding:clamp(52px,5vw,80px) 0;position:relative;z-index:2;pointer-events:none}
+.lede>*{pointer-events:auto}
+.eyebrow{font:500 .78rem/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;gap:13px;color:var(--soft)}
+.eyebrow:before{content:'';background:var(--accent);width:29px;height:1.5px}
+.lede .eyebrow{white-space:nowrap}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.055em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(5rem,8.3vw,7.9rem);margin:27px 0 28px;line-height:.92;letter-spacing:-.062em}
+h1 em{display:block;color:var(--accent);font-weight:400;letter-spacing:-.065em;font-size:1.07em}
+.lede p{font-size:clamp(1.15rem,1.51vw,1.42rem);line-height:1.5;max-width:23em;letter-spacing:-.017em;color:#d0d0d2}
+.intro-actions{gap:24px;margin-top:36px}
+.read{display:inline-flex;align-items:center;justify-content:center;border-radius:40px;background:var(--accent);color:#151312;font-weight:650;line-height:1;padding:0 26px;min-height:52px;gap:12px;transition:background .2s}
+.read:hover{background:#ff8261}
+.time{font-size:.88rem;display:flex;align-items:center;gap:8px;color:var(--faint)}
+/* The map uses the largest connected component of the pre-test round network. */
+.map{position:relative;width:111%;margin-left:-5%;isolation:isolate}
+.map:before{content:"";position:absolute;inset:-5% -20%;background:radial-gradient(ellipse at 52% 46%,rgba(146,53,30,.14),transparent 60%);z-index:-2}
+.map:after{content:"";position:absolute;inset:0 -9%;background-image:radial-gradient(#616161 0.65px,transparent 1px);background-size:18px 18px;opacity:.36;mask-image:radial-gradient(ellipse,#000 12%,transparent 72%);z-index:-1}
+#plot{position:relative;width:100%;aspect-ratio:720/570}
+#net{width:100%;height:100%;display:block;touch-action:pan-y;position:absolute;inset:0}
+.hub{position:absolute;transform:translate(-50%,-50%);font:500 clamp(12px,.98vw,15px)/1.25 var(--mono);background:rgba(18,19,21,.89);color:#f6f4f1;white-space:nowrap;letter-spacing:-.025em;border:1px solid #51423e;padding:5px 8px;border-radius:5px;transition:opacity .2s,border-color .2s;box-shadow:0 2px 8px #10111350}
+.hub.primary{border-color:#af5035;background:#301f1b;color:#ff9a7c}
+.hub:hover,.hub.selected{background:#402017;border-color:var(--accent);color:#fff}
+#plot.inspect .hub:not(.selected){opacity:.32}
+#plot.inspect .hub:hover,#plot.inspect .hub:focus{opacity:1}
+.map-foot{min-height:41px;display:flex;align-items:center;justify-content:center;gap:12px;margin:-10px 0 5px;position:relative;color:#b8b8be;font-size:.85rem}
+#hint{display:flex;align-items:center}
+#hint svg{color:var(--soft)}
+#mapinfo:empty{display:none}
+#hint{flex-wrap:wrap;justify-content:center;gap:2px 8px;line-height:1.5}
+#hint span{color:var(--soft);white-space:nowrap}
+#mapinfo{font-size:.9rem;line-height:1.4;text-align:center}
+#mapinfo b{color:var(--soft);font-weight:500}
+#reset{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.stats{border-block:1px solid var(--line);padding:33px 0;justify-content:space-between}
+.stat{gap:clamp(15px,1.6vw,26px);flex:1;padding-left:5%;border-left:1px solid var(--line)}
+.stat:first-child{padding-left:0;border:0;flex:.94}
+.stat:last-child{flex:1.1}
+.stat svg{width:38px;height:38px;color:var(--accent);stroke-width:1.45;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-size:clamp(2.1rem,3.2vw,3.15rem);font-weight:520;letter-spacing:-.055em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{display:block;color:var(--dim);font-size:.95rem;margin-top:6px;line-height:1.35}
+.chapter{padding:clamp(72px,7.2vw,114px) 0;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:40% 52%;justify-content:space-between;align-items:center}
+.chapter p,.methodcopy p{font-size:clamp(1rem,1.22vw,1.14rem);line-height:1.65}
+h2{font-size:clamp(2.6rem,4.25vw,4.25rem);margin:20px 0 25px}
+h2 em,h3 em{color:var(--soft)}
+h3{font-size:clamp(1.8rem,2.8vw,2.65rem);letter-spacing:-.04em}
+.toolbar{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.caption{font-size:.94rem;font-weight:550;line-height:1.4;color:var(--fg)}
+.mini,.note{font-family:var(--mono);font-size:.77rem;line-height:1.55;color:#adafb5}
+.mini{letter-spacing:.05em;text-transform:uppercase}
+.toggle{padding:4px;gap:3px;border:1px solid #414246;border-radius:24px;flex-wrap:wrap;width:fit-content}
+.toggle button{min-height:34px;padding:5px 15px;border-radius:22px;color:var(--dim);font-size:.88rem;line-height:1.25}
+.toggle button:hover{color:white;background:#252629}
+.toggle [aria-pressed=true],.toggle [aria-pressed=true]:hover{background:#eeeee9;color:#181819}
+.chart{padding:26px 0 0}
+.barrow{display:grid;grid-template-columns:80px 1fr 72px;align-items:center;gap:13px;min-height:47px}
+.barrow span,.key{font-size:.96rem;color:#cccdd0;line-height:1.28}
+.barrow b,.value{font:500 1rem/1.2 var(--mono);text-align:right}
+.track{height:15px;background:#2b2c2f;border-radius:2px;position:relative}
+.fill{display:block;background:var(--accent);height:100%;border-radius:2px;width:0;transition:width .45s ease}
+.barrow:first-of-type .fill{background:var(--cool)}
+.note{margin-top:17px;padding-top:15px;border-top:1px solid var(--line);text-wrap:pretty}
+#history-caption,#compare-caption{margin-top:16px;font-size:1rem;line-height:1.55;min-height:3.1em}
+details{border-block:1px solid var(--line);margin-top:42px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;padding:20px 0;list-style:none;font-size:1.04rem;font-weight:500}
+summary:after{content:'+';font:1.55rem/1 var(--mono);color:var(--soft)}
+details[open] summary:after{content:'−'}
+summary::-webkit-details-marker{display:none}
+details p{padding:0 0 24px;max-width:76ch}
+.chapter details:last-child{border-bottom:0;margin-bottom:calc(-1 * clamp(72px,7.2vw,114px) + 7px)}
+.inset{margin-top:60px;padding:36px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40% 52%;justify-content:space-between;align-items:start}
+.inset .note{border:none;margin-top:11px;padding:0}
+#tone .barrow{grid-template-columns:116px 1fr 72px}
+#tone .barrow:first-of-type .fill{background:var(--accent)}
+#tone .barrow:last-of-type .fill{background:var(--cool)}
+#tone .toggle{margin-top:22px}
+#tone .chart{padding-top:0}
+#tone figure p{font-size:1rem;margin-top:14px}
+#close h3{margin:54px 0 4px}
+.takeaway{font-family:var(--serif);font-size:clamp(1.25rem,1.75vw,1.5rem);line-height:1.32;letter-spacing:-.01em;color:var(--fg);border-left:2px solid var(--accent);padding-left:16px;margin:20px 0 24px}
+.cast{margin-top:60px;padding-top:34px;border-top:1px solid var(--line)}
+.cast>p{max-width:60ch}
+.cast-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.cast article{border:1px solid var(--line);border-radius:10px;padding:22px 24px;background:#141518}
+.cast article b{display:block;font:500 1.02rem/1.3 var(--mono);color:var(--soft);margin-bottom:8px}
+.cast article p{font-size:1rem;margin:0}
+.cast .big{font:400 2.4rem/1 var(--serif);color:var(--fg);display:block;margin:6px 0 10px}
+.mini-details{margin-top:18px;border-bottom:0}.mini-details summary{font-size:.95rem;padding:14px 0}.mini-details p{font-size:.95rem;padding-bottom:6px}
+.recap{margin:18px 0 0;padding:0;list-style:none;counter-reset:r;max-width:72ch}
+.recap li{counter-increment:r;position:relative;padding:0 0 18px 46px;color:var(--dim);line-height:1.6;font-size:clamp(1rem,1.22vw,1.14rem)}
+.recap li:before{content:counter(r);position:absolute;left:0;top:-2px;font:400 1.7rem/1 var(--serif);color:var(--accent)}
+.credits{margin-top:34px;font-size:.95rem}
+#close .recap{text-align:left;margin:22px auto 8px}
+#close .takeaway{border-left:0;padding-left:0;max-width:34ch;margin-inline:auto}
+@media(max-width:820px){.cast-grid{grid-template-columns:1fr}}
+.timeline{width:100%;height:auto;display:block;margin-top:10px}
+.timeline text{font:13px var(--mono);fill:var(--faint)}
+.timeline .lab{fill:#cccdd0}
+.timeline .axis{stroke:var(--line);stroke-width:1.2}
+.timeline .ab{fill:var(--cool)}.timeline .ba{fill:var(--accent)}
+.timeline .win{stroke:var(--cool);stroke-width:1.6;opacity:.75}
+.timeline .hit{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 4}
+#history .barrow{grid-template-columns:128px 1fr 72px}
+#ratio-bars .barrow{grid-template-columns:205px 1fr 64px}
+@media(max-width:540px){#history .barrow{grid-template-columns:104px 1fr 60px}#ratio-bars .barrow{grid-template-columns:132px 1fr 56px}#ratio-bars .barrow span{font-size:.8rem}}
+#prediction{border-bottom:0}
+#prediction h2{max-width:18ch}
+.pred-grid{margin-top:42px;display:grid;grid-template-columns:1fr 1fr;column-gap:8%}
+#model-bars .barrow{grid-template-columns:146px 1fr 75px;min-height:55px}
+#model-bars .barrow .fill{background:var(--cool)}
+#model-bars .barrow:last-child .fill{background:var(--accent)}
+#model-bars .barrow:last-child b{color:var(--soft)}
+#model-bars .track{height:12px}
+.allot{margin-top:64px;gap:8%;background:#1b1c1f;border:1px solid #34363a;border-radius:14px;padding:clamp(22px,3.6vw,50px)}
+.allot>div{flex:1}
+.allot p{font-size:1.02rem;margin-top:16px}
+.counts{display:flex;gap:24px;margin-top:26px}
+.counts div{flex:1}
+.counts b{display:block;font-size:clamp(2.8rem,4.6vw,4.8rem);letter-spacing:-.06em;line-height:1.1;font-weight:500}
+.counts span{color:var(--dim);font-size:.95rem}
+.counts div:last-child b{color:var(--accent)}
+#blind{background:#17181b;border-top:1px solid var(--line)}
+#blind .split{grid-template-columns:43% 49%}
+#nflChart{width:100%;display:block}
+.legend{justify-content:space-between;color:var(--dim);font-size:.93rem}
+.browse{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+.browse button{font-size:1.25rem;border:1px solid var(--line);width:44px;height:44px;border-radius:50%;flex-shrink:0}
+.browse button:hover{border-color:var(--soft)}
+#nflInfo{text-align:center;font-size:.9rem;color:var(--soft);flex:1;max-width:260px;overflow-wrap:anywhere}
+#nflChart g:focus-visible{outline:1px solid var(--soft)}
+#close{text-align:center;max-width:845px;margin:auto;border:none}
+#close h2{font-size:clamp(2.65rem,4.6vw,4.45rem)}
+#close p{max-width:660px;margin:0 auto 20px}
+.tools{gap:16px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.foot{flex-wrap:wrap;justify-content:space-between;gap:20px;padding:32px 0;border-top:1px solid var(--line);font-size:.9rem;color:var(--dim)}
+.foot a:hover,.source:hover{color:var(--soft)}
+.source{text-decoration:underline;text-underline-offset:4px}
+dialog{max-width:min(690px,94vw);width:100%;max-height:87vh;border:1px solid #505154;border-radius:15px;padding:0;background:#191a1e;color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+.section-title{position:sticky;top:0;padding:20px 6%;border-bottom:1px solid var(--line);background:#191a1e;justify-content:space-between}
+.section-title h2{font-size:2rem;margin:0}
+.methodcopy{padding:24px 6% 40px}
+.methodcopy p{font-size:1rem}
+.methodcopy h3{font-family:inherit;font-size:1.07rem;letter-spacing:-.015em;font-weight:600;line-height:1.4;margin:24px 0 6px;color:var(--soft)}
+.methodcopy h3:first-child{margin-top:0}
+.close{border:1px solid #54565a;border-radius:100%;height:39px;width:39px;justify-content:center}
+[hidden]{display:none!important}
+@media(min-width:1500px){.hero-inner{min-height:720px}}
+@media(max-width:1050px){
+ :root{--width:90%}.stat{padding-left:3%}.stat small{font-size:.87rem}.stat svg{width:30px}nav{margin-left:0}
+ .hero-inner{min-height:520px}.map{width:112%}.hub{font-size:12px;padding:4px 6px}.lede .eyebrow{font-size:.73rem}.lede p{max-width:21em}
+ .split,.inset{grid-template-columns:42% 53%}.toggle button{font-size:.84rem;padding:6px 12px}
+}
+@media(max-width:820px){
+ :root{--width:88%}.top .wrap{height:66px}nav{display:none}.hero-inner{display:block}.lede{padding:58px 0 0}.hero-inner h1{font-size:clamp(4.5rem,13.6vw,7rem)}.lede p{max-width:27em}
+ .map{width:100%;max-width:650px;margin:0 auto 21px}.map-foot{margin-top:0}.split,.inset,.pred-grid,#blind .split{display:block}.split figure,.pred-grid figure,.inset>div+div{margin-top:35px}
+ .stats{gap:3%;align-items:flex-start}.stat{padding:0 0 0 3%;gap:10px;display:block;border:0}.stat svg{margin-bottom:10px}.stat b{font-size:clamp(1.65rem,5.3vw,2.25rem)}
+ .allot{display:block;margin-top:35px}.chart{padding-top:16px}.inset{margin-top:35px}.chapter p{max-width:66ch}.counts{margin-top:24px}.foot{font-size:.86rem}
+}
+@media(max-width:540px){
+ :root{--width:89%}.brand{font-size:1rem;gap:7px}.brand svg{width:30px}.method{min-height:38px;font-size:.82rem;padding:0 12px}
+ .lede{padding-top:43px}.lede .eyebrow{font-size:clamp(.64rem,2.62vw,.77rem);gap:9px}.lede .eyebrow:before{width:21px}
+ .hero-inner h1{font-size:17.2vw;margin:20px 0}.lede p{font-size:1.08rem;line-height:1.5}.intro-actions{margin-top:24px;gap:18px}.read{font-size:.95rem;min-height:46px;padding:0 22px}
+ .map{width:112%;margin:12px -6% 15px}.map-foot{padding-inline:12px;margin:-2px 0 0;min-height:49px}#hint{font-size:.8rem}#mapinfo{font-size:.82rem}
+ .hub{font-size:11px;padding:3px 4px}.hub.minor{display:none}.stats{padding:25px 0;gap:12px;display:grid;grid-template-columns:1fr 1fr 1fr}.stat{padding:0}.stat small{font-size:.8rem;line-height:1.3}.stat svg{width:27px;height:26px}.stat b{font-size:6.3vw}
+ .chapter{padding:59px 0}.chapter details:last-child{margin-bottom:-54px}.chapter h2{font-size:2.55rem}.chapter h3{font-size:1.85rem}.eyebrow{font-size:.73rem}.barrow{grid-template-columns:63px 1fr 63px;gap:8px}.barrow b,.barrow span{font-size:.87rem}
+ #tone .barrow{grid-template-columns:99px 1fr 60px}#model-bars .barrow{grid-template-columns:109px 1fr 61px}.toggle button{font-size:.82rem;padding:6px 9px}
+ .allot{padding:23px 19px}.allot h3{font-size:1.7rem}.legend{font-size:.82rem}.foot{gap:8px}.foot>span{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#overview" aria-label="Reddit in Reverse, overview">
+   <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="#ff603b" stroke-width="2.4"><path d="M8 11l19-4 5 20-18 5L8 11l24 16M14 32L27 7"/><g fill="#ff603b" stroke="#101113" stroke-width="2"><circle cx="8" cy="11" r="6.8"/><circle cx="27" cy="7" r="5.8"/><circle cx="32" cy="27" r="7"/><circle cx="14" cy="32" r="5.6"/></g></svg>
+   Reddit in Reverse
+  </a>
+  <nav aria-label="Story chapters">
+   <a href="#define">Question</a>
+   <a href="#sign">Sentiment</a>
+   <a href="#history">History</a>
+   <a href="#explain">Comparisons</a>
+   <a href="#prediction">Prediction</a>
+   <a href="#blind">Blind spots</a>
+  </nav>
+  <button class="method" data-method aria-haspopup="dialog">
+   <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"><path d="M12 6C9 4 6 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/></svg>
+   Methods
+  </button>
+ </div>
+</header>
+<main>
+<section class="hero" id="overview" aria-labelledby="title">
+ <div class="wrap hero-inner">
+  <div class="lede">
+   <div class="eyebrow">A Reddit data story &nbsp; / &nbsp; 2014–2017</div>
+   <h1 id="title">Predictable <em>Hostility</em></h1>
+   <p>Between 2014 and 2017, subreddits linked to one another hundreds of thousands of times. About one link in a hundred was followed, within 30 days, by a negative link in the other direction. Can we tell which ones in advance?</p>
+   <div class="intro-actions">
+    <a class="read" href="#define">Explore the story</a>
+    <span class="time"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>6 min read</span>
+   </div>
+  </div>
+  <figure class="map" aria-label="Network of 850 subreddits in the largest connected group before the test period. Lines join pairs with a negative reverse link. Orange lines show repeated outcomes. Larger dots mark subreddits involved in more outcomes.">
+   <div id="plot">
+    <canvas id="net" aria-hidden="true"></canvas>
+   </div>
+   <figcaption class="map-foot">
+    <span id="hint"><svg width="16" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M7 7l11 4-4.6 2.1L11 18zM4 4L2 2M8 3V0M3 8H0M4 12l-2 2M12 4l2-2"/></svg>Select a subreddit <span>Orange lines mark repeated rounds</span></span>
+    <span id="mapinfo" aria-live="polite"></span><button id="reset" hidden>Reset</button>
+   </figcaption>
+  </figure>
+ </div>
+ <div class="wrap stats">
+  <div class="stat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14.5 9.5l3-3a6 6 0 1 1 8.5 8.5l-5 5a6 6 0 0 1-8.5 0M17.5 22.5l-3 3A6 6 0 1 1 6 17l5-5a6 6 0 0 1 8.5 0"/></svg><div><b>816,444</b><small>Original hyperlinks</small></div></div>
+  <div class="stat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 5L4 13l9 8v-5c7 0 12 3 15 10 0-12-6-17-15-17V5z"/></svg><div><b>84,346</b><small>With a reverse link</small></div></div>
+  <div class="stat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 15c0 6-5 11-12 11-1.7 0-3.6-.4-5-1l-6 2 2-6a10 10 0 0 1-2-6C4 9 9 4 15.5 4S27 9 27 15Z"/><path d="M11 15h9" stroke-width="2.4"/></svg><div><b>8,545</b><small>With a negative reverse link</small></div></div>
+ </div>
+</section>
+<section class="chapter wrap" id="define" aria-labelledby="define-title">
+ <div class="split">
+  <div>
+   <div class="eyebrow">The question</div>
+   <h2 id="define-title">What counts as a <em>negative reverse link?</em></h2>
+   <p class="takeaway">An original hyperlink from A to B is a positive case if B links back to A negatively within 30 days.</p>
+   <p>We look at every hyperlink from B to A in the 30 days after the original. One negative label is enough, even when the first reverse link was non-negative. In our test period, this happened to just over one in a hundred hyperlinks: <strong>1,741 of 163,289</strong>.</p>
+   <p>The direction reverses between subreddits, not posts. Suppose A links to B on three consecutive days and B links negatively to A the following day. All three original hyperlinks become positive cases, although B sent one negative hyperlink. We return to this distinction at the end.</p>
+   <p>A positive case needs two things: B has to link back, and at least one of those links has to be negative. We separate the two steps and test how well past exchanges can identify the hyperlinks at risk.</p>
+  </div>
+  <figure>
+   <div class="caption">Three original hyperlinks, one negative reverse link</div>
+   <svg class="timeline" viewBox="0 0 420 228" role="img" aria-label="A links to B on days 0, 1 and 2. Each hyperlink opens a 30-day window. B links negatively to A on day 3, inside all three windows.">
+    <line class="axis" x1="24" y1="180" x2="203" y2="180"/><line class="axis" x1="215" y1="180" x2="400" y2="180"/>
+    <path class="axis" d="M200 188l6-16M211 188l6-16" fill="none"/>
+    <g text-anchor="middle"><text x="40" y="206">Day 0</text><text x="80" y="206">1</text><text x="120" y="206">2</text><text x="160" y="206">3</text><text x="362" y="206">30–32</text></g>
+    <text x="250" y="84" class="lab">30-day windows</text>
+    <line class="win" x1="40" y1="100" x2="356" y2="100"/><line class="win" x1="356" y1="93" x2="356" y2="107"/>
+    <line class="win" x1="80" y1="120" x2="362" y2="120"/><line class="win" x1="362" y1="113" x2="362" y2="127"/>
+    <line class="win" x1="120" y1="140" x2="368" y2="140"/><line class="win" x1="368" y1="133" x2="368" y2="147"/>
+    <line class="win" x1="40" y1="100" x2="40" y2="172"/><line class="win" x1="80" y1="120" x2="80" y2="172"/><line class="win" x1="120" y1="140" x2="120" y2="172"/>
+    <line class="hit" x1="160" y1="56" x2="160" y2="170"/>
+    <circle class="ab" cx="40" cy="180" r="8"/><circle class="ab" cx="80" cy="180" r="8"/><circle class="ab" cx="120" cy="180" r="8"/>
+    <circle class="ba" cx="160" cy="180" r="9"/>
+    <text class="lab" x="24" y="34">A → B on days 0, 1 and 2</text>
+    <text class="lab" x="168" y="60" style="fill:var(--soft)">B → A, negative, on day 3</text>
+   </svg>
+   <figcaption class="note">Schematic example from C.1.3 · B.1<br>Each of the three original hyperlinks counts as one positive case.</figcaption>
+  </figure>
+ </div>
+ <div class="cast">
+  <h3>Two pairs to follow</h3>
+  <p>Both appear on the map above. We return to them as the story goes on.</p>
+  <div class="cast-grid">
+   <article><b>r/drama ↔ r/subredditdrama</b><span class="big">175</span><p>rounds in the 29 months before the test period, more than any other pair. A round is an original hyperlink followed by a negative reverse link.</p></article>
+   <article><b>r/bitcoin ↔ r/btc</b><span class="big">33</span><p>of their 61 hyperlinks in the validation period became rounds. Before that, the two had completed only one round between them.</p></article>
+  </div>
+  <p class="note">C.1.10 · D.1.10</p>
+ </div>
+</section>
+<section class="chapter wrap" id="sign" aria-labelledby="sign-title">
+ <div class="split" id="tone">
+  <div>
+   <div class="eyebrow">The original hyperlink</div>
+   <h2 id="sign-title">What if A links to B <em>negatively?</em></h2>
+   <p class="takeaway">A negative original hyperlink makes a response less likely, but a response more likely to be negative.</p>
+   <p>Where would we look for that one in a hundred? The sentiment of A’s original hyperlink is a natural place to start.</p>
+   <p>The outcome combines two questions. Does B link back at all? If it does, is at least one of those links negative? A negative original hyperlink moves the two answers in opposite directions.</p>
+   <p>In training, the negative reverse-link rate is <strong>1.47%</strong> after a negative original hyperlink and <strong>0.89%</strong> after a non-negative one. The two patterns partly cancel each other out, so sentiment alone tells us little about where to look.</p>
+   <div class="toggle" id="toneMode" role="group" aria-label="Compare original sentiment"><button aria-pressed="true">Any response</button><button aria-pressed="false">Negative given a response</button></div>
+  </div>
+  <figure><div class="caption" id="tone-label"></div><div id="tone-bars" class="chart"></div>
+   <p id="tone-copy" aria-live="polite"></p>
+   <figcaption class="note">Training · 405,462 original hyperlinks · C.3.1<br>Rows describe A’s original hyperlink.</figcaption></figure>
+ </div>
+ <details><summary>Do the words of the hyperlink help?</summary>
+  <p>We also measured 86 text properties of each original hyperlink, including its length, VADER sentiment and LIWC categories such as anger and swearing. On their own, they rank hyperlinks little better than the training rate of 0.95%. The best PR-AUC is 0.0135, for the number of distinct stopwords. Counting the negative hyperlinks B sent to A in the past month gives 0.2290.</p>
+  <p>The logistic regression benchmark uses all 86 properties. The full model keeps the sentiment and location of the original hyperlink but none of the text properties. The compact and extended models keep four of them. <span class="mini">C.3.3–C.3.4 · E</span></p>
+ </details>
+</section>
+<section class="chapter wrap" id="history" aria-labelledby="history-title">
+ <div class="split">
+  <div>
+   <div class="eyebrow">A shared history</div>
+   <h2 id="history-title">What was there <em>before the link?</em></h2>
+   <p class="takeaway">The strongest clue is what B has already sent to A.</p>
+   <p>The sentiment of the original hyperlink says little on its own. Imagine two pairs that have not linked to each other in the past month. One has exchanged hyperlinks before. The other has never been in contact. In training, the negative reverse-link rate is <strong>0.44%</strong> for the first and <strong>0.12%</strong> for the second.</p>
+   <p>The direction of earlier exchanges matters most. When B had sent no negative hyperlink to A in the past month, the rate is 0.71%. After one, it rises to <strong>19.37%</strong>. After two, it reaches 44.70%. These groups are small: only 195 training hyperlinks follow three or more.</p>
+   <p>Suppose A links to B and B links back negatively within 30 days. We call this a <strong>round</strong>. Once those 30 days have passed, the round can help predict what happens the next time A links to B. On validation, just <strong>4.55%</strong> of hyperlinks followed an earlier round in the same direction. They accounted for <strong>44.01%</strong> of the positive cases.</p>
+   <p>Our two pairs sit at opposite ends. When the validation period began, <em>drama</em> and <em>subredditdrama</em> had completed 46 earlier rounds in one direction and 67 in the other. Between <em>bitcoin</em> and <em>btc</em> there was one, from <em>bitcoin</em> to <em>btc</em>.</p>
+  </div>
+  <figure>
+   <div class="toolbar"><span class="caption">Negative reverse-link rate</span><div class="toggle" id="roundMode" role="group" aria-label="History to compare"><button aria-pressed="true">Earlier contact</button><button aria-pressed="false">Negative links from B</button><button aria-pressed="false">Earlier rounds</button></div></div>
+   <div id="round-bars" class="chart"></div>
+   <p id="history-caption" aria-live="polite"></p>
+   <figcaption class="note"><span id="history-note"></span><br>Each rate uses all original hyperlinks in that group. <span id="round-scale"></span></figcaption>
+  </figure>
+ </div>
+ <details><summary>Do shared neighbours help?</summary>
+  <p>When B had sent no link to A in the preceding month, the negative reverse-link rate was <strong>0.74%</strong> within a network neighbourhood and <strong>0.29%</strong> across neighbourhoods. When B had recently linked to A, the comparison reversed (7.72% and 9.90%).</p>
+  <p>We also grouped subreddits by how they link. The rates varied by group. Yet adding B’s role, a shared neighbourhood, links involving other partners or earlier rounds separately to a 19-feature logistic regression gave no improvement in validation PR-AUC. These differences were small, and we have no independent test estimates for them. <span class="mini">C.2.5 · C.4.2 · D.1.9</span></p>
+ </details>
+</section>
+<section class="chapter wrap" id="explain" aria-labelledby="explain-title">
+ <div class="split">
+  <div>
+   <div class="eyebrow">Comparable histories</div>
+   <h2 id="explain-title">Does the gap hold among <em>similar histories?</em></h2>
+   <p class="takeaway">The pattern survives in narrower samples. It describes what tends to follow, not what causes it.</p>
+   <p>Pairs with many earlier exchanges may differ from other pairs in many ways. A few very active subreddits could also account for most of the difference. We therefore repeat the comparisons in narrower samples.</p>
+   <p>Without a recent reverse link, a negative original hyperlink is followed by a negative reverse link <strong>1.46 times</strong> as often as a non-negative one (95% target interval 1.05 to 2.04). With a recent reverse link, the ratio is 2.87 (2.29 to 3.45).</p>
+   <p>On validation, the rate after an earlier round is <strong>16.47 times</strong> the rate without one (12.07 to 21.75). The ratio stays between 14.70 and 20.57 when we shorten the follow-up, drop eight subreddits that stood out in the pair counts and roles, such as <em>drama</em> and <em>the_donald</em>, or keep only non-overlapping windows.</p>
+   <p>These comparisons describe the order of events and the risk that follows. They cannot tell us which post, if any, prompted a reverse link.</p>
+  </div>
+  <figure>
+   <div class="caption">Rate after an earlier round ÷ rate without one</div>
+   <div id="ratio-bars" class="chart"></div>
+   <figcaption class="note">Validation, except the last row · D.3.2–D.3.3<br>Each row changes which hyperlinks we compare. Scale from 0 to 25.</figcaption>
+  </figure>
+ </div>
+ <details><summary>What if the 30-day windows don’t overlap?</summary>
+  <p>Across validation, 1,720 original hyperlinks matched 1,099 distinct negative reverse links in 1,057 posts. To check how much overlapping windows matter, we kept the first hyperlink for each pair and waited until its 30-day window closed before taking the next, in either direction.</p>
+  <p>The negative reverse-link rate was then <strong>7.49% after an earlier round</strong> and <strong>0.39% without one</strong>. These restrictions change which hyperlinks we compare, and the pairs may still differ in how often they interact. <span class="mini">D.3.3</span></p>
+ </details>
+</section>
+<section class="chapter wrap" id="prediction" aria-labelledby="pred-title">
+ <div class="eyebrow">Prediction</div>
+ <h2 id="pred-title">How often will B <em>link back?</em></h2>
+ <p class="takeaway">Predicting how often B links back finds more cases than predicting the outcome directly.</p>
+ <div class="pred-grid">
+  <div>
+   <p>We first fit a logistic regression that sees only the original hyperlink: its sentiment, location and 86 text properties. It reaches a test PR-AUC of 0.0181. Adding the compact history and a path count raises it to <strong>0.2506</strong>.</p>
+   <p>A negative original hyperlink makes a response less likely, but a response that does occur is more likely to include a negative link. Can we use this distinction to predict a negative reverse link?</p>
+   <p>We compare a direct prediction with a two-stage approach. In the latter, we multiply the chance that B links back by the chance of a negative link given that B links back.</p>
+   <p>One reverse link gives B one opportunity to link negatively. Ten give it ten. We therefore estimate the probabilities of <strong>zero, one, two or at least three</strong> reverse links. We weight the risk of a negative link in each group by its predicted probability.</p>
+  </div>
+  <figure>
+   <div class="toolbar"><span class="caption">Test PR-AUC</span>
+   <div class="toggle" id="modelMode" role="group" aria-label="Compare prediction methods"><button aria-pressed="true">Boosting</button><button aria-pressed="false">CNN</button><button aria-pressed="false">Forest</button></div></div>
+   <div id="model-bars" class="chart"></div>
+   <p id="compare-caption" aria-live="polite"></p>
+   <figcaption class="note">Test · Same 80 features · D.1.3<br>Higher PR-AUC means a better ranking. The scale runs from 0 to 0.30.</figcaption>
+   <details class="mini-details"><summary>How do we score a ranking?</summary><p>We sort the test hyperlinks from the highest predicted risk to the lowest and walk down the list. <strong>Precision</strong> is the share of hyperlinks so far that are positive cases. <strong>Recall</strong> is the share of all positive cases found so far. PR-AUC is the area under the curve these two trace. A random order scores about 0.01, the share of positive cases, and a perfect one scores 1.</p></details>
+  </figure>
+ </div>
+ <div class="allot">
+  <div>
+   <h3>Suppose we could read only <em>1% of the links.</em></h3>
+   <p>We take the top 1,633 test hyperlinks from each ranking. The first uses just the number of negative links from B to A, halving their weight every 90 days. The second combines models selected on validation. A random sample of 1,633 test hyperlinks would contain about 17 cases.</p>
+  </div>
+  <div>
+   <div class="mini">Cases found out of 1,741</div>
+   <div class="counts"><div><b>559</b><span>Weighted count</span></div><div><b>595</b><span>Selected ensemble</span></div></div>
+   <div class="note">36 more cases at the same review budget · D.1.7</div>
+  </div>
+ </div>
+ <div class="cast">
+  <h3>Back to our two pairs</h3>
+  <div class="cast-grid">
+   <article><b>r/drama ↔ r/subredditdrama</b><span class="big">72 of 72</span><p>validation hyperlinks flagged at the threshold chosen on validation. 62 of them became rounds. With dozens of earlier rounds, the model has plenty to go on.</p></article>
+   <article><b>r/bitcoin ↔ r/btc</b><span class="big">15 of 33</span><p>rounds found. In March 2016, every original hyperlink between the two became a round, yet the scores stayed below the threshold until April. A completed outcome enters the history only after its 30-day window has closed.</p></article>
+  </div>
+  <p class="note">Validation · D.1.10</p>
+ </div>
+ <details><summary>What if we choose a probability threshold instead?</summary>
+  <p>We chose the threshold that maximised F1 on validation. At <strong>0.1748</strong>, the ensemble flagged 1,740 test hyperlinks and found 613 of the 1,741 cases. Precision was 35.23% and recall was 35.21%. This allows more reviews than the fixed 1% budget above.</p>
+  <p>The selected ensemble averaged the full and extended ensembles. Its test PR-AUC was <strong>0.2960</strong>, almost identical to the full ensemble alone (0.2961). Its mean squared probability error is 17.98% lower than that of a constant prediction equal to the training rate. The test period had been examined in earlier experiments, so we treat the model comparisons as exploratory. <span class="mini">D.1.5–D.1.7</span></p>
+ </details>
+</section>
+<section id="blind" class="chapter" aria-labelledby="blind-title">
+ <div class="wrap split">
+  <div>
+   <div class="eyebrow">Blind spots</div>
+   <h2 id="blind-title">71 misses.<br><em>One post.</em></h2>
+   <p class="takeaway">Between <em>bitcoin</em> and <em>btc</em>, the model was waiting for history. Around <em>r/nfl</em>, it missed something else.</p>
+   <p>At the threshold chosen on validation, the ensemble missed all 71 positive validation cases with <strong>r/nfl</strong> as the target. These pairs had already exchanged between 38 and 96 links. None had completed an earlier round in the same direction.</p>
+   <p>On 25 May 2016, a single post in r/nfl linked to 28 subreddits. In the preceding 30 days, 27 of them had linked to r/nfl. All 71 missed hyperlinks matched that one later post.</p>
+   <p>Our model scores original hyperlinks. Several can share the same outcome. Across the test period, the 1,741 positive cases correspond to 1,091 distinct negative reverse links in 1,077 posts. <span class="mini">D.3.3</span></p>
+  </div>
+  <figure>
+   <div class="legend"><span>27 source communities</span><span>1 reverse post</span></div>
+   <svg id="nflChart" viewBox="0 0 510 364" role="group" aria-label="71 original hyperlinks from 27 source subreddits converge on one later post from r/nfl."></svg>
+   <div class="browse">
+    <button id="prev" aria-label="Previous source">←</button>
+    <span id="nflInfo" aria-live="polite">Explore the 27 sources</span>
+    <button id="next" aria-label="Next source">→</button>
+   </div>
+   <figcaption class="note">Each row represents a source subreddit. Each dot on the left represents one missed hyperlink. Select a row or use the arrows to see its source. · D.1.11</figcaption>
+  </figure>
+ </div>
+</section>
+<section class="wrap chapter" id="close" aria-labelledby="end-title">
+ <h2 id="end-title">Where is the model <em>weaker?</em></h2>
+ <p class="takeaway">Without a shared history, there is little to rank by.</p>
+ <p>At first contact, we have little to go on. Only 80 of the 52,324 first contacts in the test period received a negative reverse link. The selected ensemble reaches a PR-AUC of 0.0161 on this group.</p>
+ <p>A held-out subreddit is a different case. We removed every training hyperlink involving a group of targets but kept their public histories. Pooled over five such groups, the full ensemble reaches a test PR-AUC of <strong>0.2873</strong>, compared with 0.2961 when training could include those targets. Excluding a group also reduces the training sample, so we cannot attribute the entire gap to unfamiliar targets. <span class="mini">D.2.1–D.2.2</span></p>
+ <h3>What the evidence supports</h3>
+ <ol class="recap">
+  <li><strong>History comes first.</strong> The negative hyperlinks B has already sent to A give the strongest signal. On validation, the 4.55% of hyperlinks that follow an earlier round account for 44.01% of the positive cases, and the pattern holds in narrower samples.</li>
+  <li><strong>Count the responses, then judge them.</strong> Estimating how many times B links back raises the test PR-AUC of gradient boosting from 0.2530 to 0.2868. With a budget of 1% of test hyperlinks, the selected ensemble finds 595 cases, 36 more than a single weighted count.</li>
+  <li><strong>Words and wider networks add little.</strong> Text properties rank poorly on their own. Adding neighbourhoods or roles to a simpler model gives no improvement on validation.</li>
+ </ol>
+ <p>The gain applies to pairs with some trace in the hyperlink network. First contacts need different evidence and have too few positive cases here for a precise ranking. These are associations in one historical dataset, and the test period was examined in earlier experiments. Which post, if any, prompted a negative reverse link remains an open question. <span class="mini">E</span></p>
+ <p class="credits">Thank you for reading. The methods, every number on this page and the code behind them are in the results notebook.</p>
+ <div class="tools"><button class="method" data-method aria-haspopup="dialog">Methods and sources</button><a class="method notebook" href="https://github.com/MyKozi/stuff_for_ada/blob/guanyu/results.ipynb">Read the notebook</a></div>
+</section>
+</main>
+<footer class="wrap foot"><span>EPFL · Applied Data Analysis 2026 · Team 5841</span><a href="#overview">Back to top</a></footer>
+<dialog id="methods" aria-labelledby="method-title">
+ <div class="section-title"><h2 id="method-title">Methods and sources</h2><button id="dismiss" class="close" aria-label="Close methods" autofocus><svg viewBox="0 0 20 20" width="19" height="19" stroke="currentColor" stroke-width="1.6"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+ <div class="methodcopy">
+  <h3>What counts as a response?</h3>
+  <p>We combine links in post titles and bodies from the <a class="source" href="https://snap.stanford.edu/data/soc-RedditHyperlinks.html">SNAP Reddit hyperlink dataset</a>. Each combination of post, source and destination counts once. For an original A to B hyperlink, we look for a strictly later B to A hyperlink within 30 days. Any negative link in that window qualifies, even if the first one was non-negative.</p>
+  <h3>What does “negative” mean?</h3>
+  <p>The label comes from a text classifier trained on human judgements. <a class="source" href="https://arxiv.org/pdf/1803.03697#page=4">Kumar and colleagues</a> report 80% accuracy on their labelled sample. A label can be wrong. Timing and direction alone cannot establish that someone saw an earlier post or intended to respond.</p>
+  <h3>How do I read the opening map?</h3>
+  <p>Each dot is a subreddit. A line joins two subreddits if an original hyperlink between them received a negative reverse link within 30 days. We combine the two directions and call each such original a round. Orange lines mark repeated rounds. Larger dots indicate more rounds across all connected pairs.</p>
+  <p>We show the largest connected group, with 850 subreddits and 1,365 pairs, among all 1,814 pairs with at least one completed round before testing. Positions help separate the dots. Distance has no unit. We count these in C.1.10. The map in C.2.5 uses a stricter cutoff of ten rounds.</p>
+  <h3>Which hyperlinks enter each comparison?</h3>
+  <p>We reserve 30 days at each end of the dataset for history and follow-up. Of 816,444 eligible hyperlinks, 84,346 received at least one reverse link and 8,545 a negative one. We use 405,462 for training, 138,941 for validation and 163,289 for testing. The remainder supply early history or fall in the two gaps that let outcomes close before the next split. An earlier round enters the history only after its full window closes.</p>
+  <h3>How certain are the comparisons?</h3>
+  <p>We rank hyperlinks by predicted probability. PR-AUC is the area under the precision–recall curve using trapezoidal integration. We select settings on validation. On validation the rate after an earlier round was 16.47 times the rate without one. Resampling target subreddits 500 times gave a 95% interval from 12.07 to 21.75. This describes variation across targets. It leaves out changes over time and uncertainty from fitting the models.</p>
+  <p>See <a class="source notebook" href="https://github.com/MyKozi/stuff_for_ada/blob/guanyu/results.ipynb">the complete results notebook</a>, especially B.1, C.1.3, C.1.10, C.3, D.1.1, D.1.7, D.1.11, D.2 and D.3.</p>
+ </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const pct = n => n.toFixed(2)+'%';
+const methods = $('methods');
+document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{methods.showModal();methods.scrollTop=0});
+$('dismiss').onclick=()=>methods.close();
+methods.addEventListener('click',e=>{if(e.target===methods){
+ const r=methods.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) methods.close();
+}});
+const nav=[...document.querySelectorAll('nav a')];
+function activeSection(){
+ const current=nav.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=125).pop();
+ nav.forEach(a=>{if(a===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',activeSection,{passive:true});activeSection();
+
+// Rates in the tables below are in percentage points. PR-AUC is on a 0–1 scale.
+function bars(id,labels,modes,maximum,format) {
+ const rows=labels.map(label=>{
+  const row=document.createElement('div');row.className='barrow';
+  row.innerHTML='<span></span><div class="track"><i class="fill"></i></div><b></b>';
+  row.firstChild.textContent=Array.isArray(label)?label[0]:label;$(id).appendChild(row);return row;
+ });
+ return i=>rows.forEach((row,j)=>{
+  const v=modes[i][j];if(Array.isArray(labels[j]))row.firstChild.textContent=labels[j][i];
+  row.querySelector('i').style.width=(100*v/(Array.isArray(maximum)?maximum[i]:maximum))+'%';
+  row.lastChild.textContent=format(v);
+ });
+}
+function controls(id,draw,caption,copy){
+ const buttons=[...$(id).querySelectorAll('button')];
+ function select(i){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  draw(i);$(caption).textContent=copy[i];
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0);
+}
+// C.1.3 (training) and C.1.10 (validation). Each label array lists the three views of the same row.
+const roundScale=[3,80,16];
+const roundBars=bars('round-bars',[['First contact','None','None'],['Older links only','1','1 round'],['One recent link','2','2–4'],['Several recent','3 or more','5 or more']],[[.12,.44,.85,2.70],[.71,19.37,44.70,76.41],[.73,9.15,10.41,15.05]],roundScale,pct);
+const historyNotes=['Training · 405,462 original hyperlinks · C.1.3','Training · Negative links from B to A in the past 30 days · C.1.3','Validation · Earlier rounds in the same direction · C.1.10'];
+controls('roundMode',i=>{
+ roundBars(i);$('round-scale').textContent='Scale from 0 to '+roundScale[i]+'%.';$('history-note').textContent=historyNotes[i];
+},'history-caption',[
+ 'Without contact in the past month, older exchanges still raise the rate from 0.12% to 0.44%.',
+ 'One negative hyperlink from B to A in the past month raises the rate from 0.71% to 19.37%.',
+ 'After just one earlier round, the rate rises from 0.73% to 9.15%.']);
+// D.3.2 and D.3.3. Rate ratios after an earlier completed round in the same direction.
+bars('ratio-bars',['All validation hyperlinks','7-day follow-up','14-day follow-up','Single-destination posts','Spaced windows, by direction','Spaced windows, both directions','Without eight subreddits','Training'],[[16.47,15.73,16.06,18.28,20.57,19.38,14.70,22.54]],25,v=>v.toFixed(2)+'×')(0);
+const tone=bars('tone-bars',['Negative','Non-negative'],[[6.45,10.55],[22.81,8.44]],25,pct);
+controls('toneMode',i=>{
+ tone(i);$('tone-label').textContent=['How often does B link back?','When B links back, how often is at least one link negative?'][i];
+},'tone-copy',['B links back less often when the original hyperlink is negative. What happens if we look only at the cases with a response?', 'Among the 41,172 original hyperlinks with a response, the comparison reverses. The rate is 22.81% for negative originals and 8.44% for the others.']);
+controls('modelMode',bars('model-bars',['Direct prediction','Two stages','Response count'],[[.2530,.2734,.2868],[.2795,.2827,.2878],[.2642,.2651,.2712]],.30,v=>v.toFixed(4)),'compare-caption',[
+ 'Gradient boosting gains the most from estimating how many times B will link back.',
+ 'The convolutional neural network leads for direct prediction. With response counts, its score is close to that of gradient boosting (0.2868).',
+ 'For the random forest, estimating the number of reverse links also gives the highest score of the three approaches.']);
+
+// D.1.11. Each source contributes one row. All 71 original links share a single later post.
+const nfl=Object.entries({"minnesotavikings": 7, "browns": 5, "ravens": 4, "oaklandraiders": 4, "miamidolphins": 4, "steelers": 4, "detroitlions": 4, "chargers": 3, "buccaneers": 3, "nygiants": 3, "buffalobills": 3, "patriots": 2, "texans": 2, "tennesseetitans": 2, "kansascitychiefs": 2, "panthers": 2, "greenbaypackers": 2, "falcons": 2, "eagles": 2, "cowboys": 2, "colts": 2, "nyjets": 2, "seahawks": 1, "49ers": 1, "redskins": 1, "bengals": 1, "saints": 1});
+const ns='http://www.w3.org/2000/svg';
+function svg(parent,tag,attrs,content){
+ const el=document.createElementNS(ns,tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+ if(content)el.textContent=content;
+ parent.append(el);return el;
+}
+const chart=$('nflChart');
+let selected=-1;
+const sources=nfl.map(([sub,count],i)=>{
+ const y=19+i*12.5;
+ const label='r/'+sub+' · '+count+' '+(count===1?'hyperlink':'hyperlinks');
+ const path=svg(chart,'path',{d:'M123 '+y+' C280 '+y+',295 182,424 182',fill:'none',stroke:'#ff6946','stroke-opacity':.65,'stroke-width':1+count*.27,'pointer-events':'none'});
+ const g=svg(chart,'g',{tabindex:0,role:'button','aria-label':label,'aria-pressed':false,style:'cursor:pointer'});
+ for(let j=0;j<count;j++)svg(g,'circle',{cx:115-15*j,cy:y,r:4.2,fill:'#deddd9'});
+ svg(g,'rect',{x:0,y:y-6,width:206,height:12.5,fill:'transparent'});
+ g.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(i)};
+ g.onpointerleave=()=>highlight(selected);
+ g.onfocus=()=>highlight(i);
+ g.onblur=()=>highlight(selected);
+ g.onclick=()=>pickSource(selected===i?-1:i);
+ g.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}
+  if(e.key==='Escape')pickSource(-1);
+ };
+ return {g,path,label};
+});
+function highlight(i){
+ sources.forEach(({g,path},j)=>{
+  g.style.opacity=path.style.opacity=i<0||j===i?1:.24;
+  g.setAttribute('aria-pressed',String(j===selected));
+ });
+ $('nflInfo').textContent=i<0?'Explore the 27 sources':sources[i].label;
+}
+function pickSource(i){selected=i;highlight(i)}
+$('next').onclick=()=>pickSource((selected+1)%nfl.length);
+$('prev').onclick=()=>pickSource(selected<=0?nfl.length-1:selected-1);
+svg(chart,'circle',{cx:424,cy:182,r:45,fill:'#ff603b','fill-opacity':.13});
+svg(chart,'circle',{cx:424,cy:182,r:33,fill:'#ff603b'});
+svg(chart,'text',{x:424,y:188,'text-anchor':'middle',fill:'#161516','font-family':'monospace','font-size':17,'font-weight':700},'r/nfl');
+
+// C.1.10 cohorts. Node fields: name, layout x/y, display radius, completed rounds.
+// Edges contain node indices and rounds, combining both directions. No post IDs.
+const nodes=[["subredditdrama",333,283,24.0,1063],["drama",223,168,11.9,343],["conspiracy",498,221,11.1,295],["askreddit",350,453,10.6,260],["the_donald",566,330,10.2,242],["bestof",195,371,9.0,178],["bitcoin",552,468,8.7,163],["thebluepill",382,112,8.5,153],["todayilearned",248,501,8.5,153],["subredditcancer",419,375,8.1,135],["srssucks",144,253,7.9,129],["enoughlibertarianspam",383,327,7.8,126],["againsthatesubreddits",376,263,7.4,109],["purplepilldebate",353,187,7.1,97],["anarcho_capitalism",364,342,7.0,96],["sandersforpresident",480,291,7.0,95],["shitstatistssay",372,320,6.7,85],["btc",625,432,6.6,83],["gamerghazi",300,256,6.6,83],["atheism",102,339,6.6,80],["undelete",534,132,6.4,74],["anarchism",368,306,6.3,73],["dogecoin",412,326,6.3,72],["leagueoflegends",123,430,6.3,72],["buildapc",315,276,6.3,71],["joerogan2",352,315,6.2,69],["topmindsofreddit",411,280,6.2,69],["relationships",308,387,6.2,68],["shitredditsays",327,346,6.2,68],["joerogan",405,312,6.1,67],["kotakuinaction",284,272,6.1,66],["dota2",247,368,6.0,65],["techsupport",397,298,6.0,64],["againstmensrights",265,242,6.0,63],["politics",619,236,5.8,58],["planetside",355,257,5.7,56],["exmormon",183,394,5.7,55],["metanarchism",287,250,5.6,53],["shitamericanssay",338,305,5.6,53],["gaming",295,321,5.5,51],["libertarian",446,288,5.5,51],["darknetmarkets",423,348,5.5,50],["bestofoutrageculture",257,293,5.4,49],["buttcoin",486,375,5.4,49],["shitrconservativesays",389,260,5.3,47],["conspiratard",377,277,5.3,46],["nba",326,250,5.3,46],["funny",319,424,5.3,45],["badphilosophy",271,214,5.2,44],["circlebroke",366,288,5.2,44],["explainlikeimfive",302,420,5.2,44],["nolibswatch",386,305,5.2,43],["depression",317,338,5.1,41],["hearthstone",327,240,5.1,41],["mensrights",357,246,5.1,41],["destinythegame",240,313,5.0,40],["powerlifting",303,304,5.0,40],["amrsucks",268,274,5.0,39],["iama",331,375,4.9,38],["india",342,315,4.9,38],["shitpoliticssays",358,306,4.9,38],["squaredcircle",310,316,4.9,38],["european",427,296,4.9,37],["smashbros",346,354,4.9,37],["suicidewatch",320,368,4.9,37],["christianity",209,321,4.8,36],["hillaryclinton",520,287,4.8,36],["relationship_advice",297,444,4.8,36],["eve",247,280,4.8,35],["pcmasterrace",305,278,4.8,35],["socialism",427,327,4.8,35],["worldnews",379,297,4.8,35],["enoughtrumpspam",414,256,4.7,34],["globaloffensive",282,355,4.7,34],["publichealthwatch",315,225,4.7,34],["showerthoughts",340,384,4.7,34],["islam",326,303,4.7,33],["news",399,276,4.7,33],["fitness",388,341,4.6,32],["oppression",419,238,4.6,32],["writingprompts",336,337,4.6,32],["bitcoinmarkets",523,432,4.6,31],["elitedangerous",303,241,4.6,31],["shitliberalssay",366,268,4.6,31],["thepopcornstand",286,231,4.6,31],["bravenewbies",253,233,4.5,30],["mormon",209,395,4.5,30],["exmuslim",289,301,4.5,29],["fitnesscirclejerk",232,263,4.5,29],["c_s_t",458,195,4.4,28],["emeraldps2",368,296,4.4,28],["ethereum",558,433,4.4,28],["outoftheloop",366,354,4.4,28],["briggs",397,240,4.4,27],["summonerschool",180,444,4.4,27],["kappa",350,280,4.3,26],["legaladvice",300,343,4.3,26],["technology",377,349,4.3,26],["karmacourt",369,225,4.3,25],["opieandanthony",338,263,4.3,25],["leftwithsharpedge",189,173,4.2,24],["bitcoin_uncensored",591,436,4.1,23],["raisedbynarcissists",362,318,4.1,23],["bitcoinxt",568,417,4.1,22],["gendercynical",267,342,4.1,22],["karmacourtblog",455,260,4.1,22],["offmychest",294,362,4.1,22],["short",304,267,4.1,22],["2007scape",283,207,4.0,21],["dota2circlejerk",209,410,4.0,21],["femradebates",326,265,4.0,21],["metacanada",345,219,4.0,21],["targetedenergyweapons",430,265,4.0,21],["dogemining",468,260,3.9,20],["hearthstonecirclejerk",418,267,3.9,20],["runescape",247,193,3.9,20],["shitghazisays",306,326,3.9,20],["tf2",337,245,3.9,20],["android",347,327,3.9,19],["askhistorians",263,427,3.9,19],["askphilosophy",264,151,3.9,19],["asoiaf",409,268,3.9,19],["crucibleplaybook",245,261,3.9,19],["electromagnetics",460,218,3.9,19],["games",286,315,3.9,19],["gendercritical",220,378,3.9,19],["mechanicalkeyboards",214,188,3.9,19],["tifu",300,400,3.9,19],["diablo",197,274,3.8,18],["starwarsleaks",259,208,3.8,18],["agmarketplace",338,327,3.7,17],["circlebroke2",345,238,3.7,17],["indianews",455,353,3.7,17],["mechmarket",207,155,3.7,17],["metasubredditdrama",311,237,3.7,17],["worstof",304,287,3.7,17],["badhistory",326,333,3.6,16],["cryptocurrency",472,359,3.6,16],["drumpf",578,364,3.6,16],["fo4",420,215,3.6,16],["streetfighter",266,315,3.6,16],["thebutton",410,396,3.6,16],["theworldisflat",423,307,3.6,16],["wtf",316,452,3.6,16],["asktrumpsupporters",459,316,3.6,15],["changemyview",249,328,3.6,15],["danknation",485,317,3.6,15],["europe",458,294,3.6,15],["fireteams",228,350,3.6,15],["movies",344,342,3.6,15],["oculus",346,248,3.6,15],["tna",229,281,3.6,15],["buildapcforme",315,214,3.5,14],["drugs",412,337,3.5,14],["entrepreneur",305,366,3.5,14],["ethtrader",575,451,3.5,14],["marriedredpill",307,156,3.5,14],["protectandserve",287,336,3.5,14],["samharris",324,209,3.5,14],["self",421,318,3.5,14],["ssbpm",429,283,3.5,14],["stalkerwatch",316,396,3.5,14],["starwars",241,237,3.5,14],["twitchplayspokemon",366,212,3.5,14],["ggfreeforall",276,334,3.4,13],["hillaryforprison",500,320,3.4,13],["nomansskythegame",284,326,3.4,13],["overwatch",270,326,3.4,13],["personalfinance",337,349,3.4,13],["tiadiscussion",261,359,3.4,13],["tumblrinaction",263,385,3.4,13],["xboxone",259,323,3.4,13],["botsrights",359,277,3.3,12],["connery",315,256,3.3,12],["dota2modding",199,354,3.3,12],["gamingcirclejerk",279,298,3.3,12],["hailcorporate",384,285,3.3,12],["nationalsocialism",432,253,3.3,12],["starwarsspeculation",246,153,3.3,12],["steam",295,273,3.3,12],["trees",358,221,3.3,12],["askscience",326,469,3.2,11],["bad_cop_no_donut",321,386,3.2,11],["dotamasterrace",211,369,3.2,11],["enoughsandersspam",431,338,3.2,11],["hapas",310,180,3.2,11],["mma",376,234,3.2,11],["politic",529,234,3.2,11],["worldpolitics",508,261,3.2,11],["aznidentity",296,224,3.1,10],["battlefield_4",416,200,3.1,10],["conservative",502,272,3.1,10],["dogecoindev",408,292,3.1,10],["ethereumclassic",556,394,3.1,10],["freefolk",360,230,3.1,10],["kiachatroom",366,277,3.1,10],["latterdaysaints",198,425,3.1,10],["mgtow",416,92,3.1,10],["starcitizen",271,352,3.1,10],["startups",253,316,3.1,10],["tacsdiscussion",285,219,3.1,10],["windows10",412,346,3.1,10],["badeconomics",316,352,3.0,9],["blackout2015",387,315,3.0,9],["canada",484,266,3.0,9],["circlejerkcopypasta",355,211,3.0,9],["diablo3monks",202,222,3.0,9],["gameofthrones",367,244,3.0,9],["ireland",341,366,3.0,9],["redpillwomen",339,115,3.0,9],["rockets",397,210,3.0,9],["sex",305,354,3.0,9],["warriors",306,169,3.0,9],["buttonnews",380,252,2.9,8],["capitalismvsocialism",385,377,2.9,8],["casualiama",363,375,2.9,8],["fallout",490,239,2.9,8],["globaloffensivetrade",327,313,2.9,8],["lifeafternarcissism",412,357,2.9,8],["music",289,418,2.9,8],["palestine",521,184,2.9,8],["toronto",458,248,2.9,8],["violethand",363,364,2.9,8],["bakchodi",395,369,2.8,7],["baseball",409,219,2.8,7],["battlefield_4_cte",426,143,2.8,7],["bettersubredditdrama",187,150,2.8,7],["catholicism",191,322,2.8,7],["circlejerk",335,358,2.8,7],["customhearthstone",288,189,2.8,7],["femrameta",404,259,2.8,7],["fivenightsatfreddys",393,165,2.8,7],["foreveralone",282,378,2.8,7],["gainit",443,358,2.8,7],["garyjohnson",503,283,2.8,7],["israel",479,208,2.8,7],["isrconspiracyracist",276,265,2.8,7],["limitedhangouts",505,166,2.8,7],["litecoinmining",491,203,2.8,7],["nofapwar",406,441,2.8,7],["pcgaming",340,229,2.8,7],["programming",329,228,2.8,7],["ps4",260,305,2.8,7],["shittankiessay",414,180,2.8,7],["ttploreplaycentral",414,164,2.8,7],["unitedkingdom",304,218,2.8,7],["vaporents",304,229,2.8,7],["amd",310,262,2.7,6],["askdocs",320,233,2.7,6],["askgaybros",519,388,2.7,6],["bodybuilding",430,384,2.7,6],["clg",160,421,2.7,6],["competitiveoverwatch",275,248,2.7,6],["cringeanarchy",404,249,2.7,6],["dogecoinscamwatch",389,248,2.7,6],["fnafcringe",398,117,2.7,6],["futurology",270,368,2.7,6],["grandtheftautov_pc",480,276,2.7,6],["halo",323,358,2.7,6],["heat",334,318,2.7,6],["iamverysmart",281,290,2.7,6],["incels",383,202,2.7,6],["jontron",298,294,2.7,6],["litecoin",506,403,2.7,6],["loseit",319,378,2.7,6],["metametacanada",369,147,2.7,6],["michigan4sanders",485,352,2.7,6],["nofap",414,314,2.7,6],["panichistory",468,410,2.7,6],["reddcoin",482,422,2.7,6],["science",442,386,2.7,6],["shitwehraboossay",280,308,2.7,6],["smashcirclejerk",395,438,2.7,6],["smite",388,396,2.7,6],["squaredcirclejerk",278,239,2.7,6],["sysadmin",457,364,2.7,6],["tf2weaponideas",362,175,2.7,6],["thedivision",295,282,2.7,6],["theredguard",444,441,2.7,6],["torontoanarchy",504,249,2.7,6],["twoxchromosomes",398,399,2.7,6],["vaccinemyths",490,177,2.7,6],["vertcoin",376,288,2.7,6],["vive",318,308,2.7,6],["wow",297,332,2.7,6],["adhd",366,236,2.6,5],["anxiety",314,289,2.6,5],["blackladies",245,249,2.6,5],["changetip",539,422,2.6,5],["cringe",402,360,2.6,5],["csgobetting",225,408,2.6,5],["dayz",296,373,2.6,5],["debateanarchism",400,389,2.6,5],["dereksmart",243,423,2.6,5],["evejobs",262,332,2.6,5],["exjw",141,372,2.6,5],["falloutmods",480,221,2.6,5],["flatearth",402,350,2.6,5],["gmomyths",317,202,2.6,5],["grandtheftautov",481,234,2.6,5],["h1z1",375,308,2.6,5],["heroesofthestorm",264,286,2.6,5],["hiphopheads",309,375,2.6,5],["intrepidusgaming",396,252,2.6,5],["jokes",358,427,2.6,5],["justnomil",343,160,2.6,5],["learndota2",286,407,2.6,5],["learnprogramming",240,300,2.6,5],["luna_lovewell",259,255,2.6,5],["mensrants",259,188,2.6,5],["millerplanetside",402,333,2.6,5],["pics",327,414,2.6,5],["politicaldiscussion",395,310,2.6,5],["ps2cobalt",360,201,2.6,5],["shitpost",394,320,2.6,5],["silverbugs",260,371,2.6,5],["subredditdramadrama",268,201,2.6,5],["tall",386,234,2.6,5],["videos",495,295,2.6,5],["washingtonforsanders",413,245,2.6,5],["wredditstreams",291,290,2.6,5],["911truth",482,253,2.4,4],["advice",331,387,2.4,4],["againstgamergate",294,214,2.4,4],["altbriggs",400,184,2.4,4],["altright",270,255,2.4,4],["apple",394,331,2.4,4],["battlefield",419,113,2.4,4],["blackdesertonline",414,227,2.4,4],["blackfellas",331,256,2.4,4],["bloodborne",407,234,2.4,4],["codersforsanders",528,268,2.4,4],["coins",211,347,2.4,4],["competitivehs",281,180,2.4,4],["dating_advice",331,458,2.4,4],["dbgpatchnotes",254,245,2.4,4],["diablo3",160,282,2.4,4],["dogecoinbeg",469,370,2.4,4],["dogemarket",347,258,2.4,4],["dogetipbot",400,324,2.4,4],["exchangeserver",514,349,2.4,4],["falloutsettlements",445,139,2.4,4],["formula1",246,293,2.4,4],["gangstalking",473,250,2.4,4],["gaybroscirclejerk",487,409,2.4,4],["ggdiscussion",232,329,2.4,4],["gravityfalls",186,311,2.4,4],["harrypotter",325,198,2.4,4],["jillstein",516,326,2.4,4],["justnofamily",302,117,2.4,4],["lifeprotips",292,457,2.4,4],["mneumonese",441,203,2.4,4],["mractivism",330,148,2.4,4],["mylittlepony",358,296,2.4,4],["nexus6p",247,345,2.4,4],["nostupidquestions",277,388,2.4,4],["nyknicks",351,172,2.4,4],["oneplus",381,388,2.4,4],["psychonaut",468,295,2.4,4],["shitrsrcssays",407,301,2.4,4],["skincareaddiction",354,236,2.4,4],["smitegodconcepts",443,417,2.4,4],["starwarsbattlefront",241,164,2.4,4],["stevenuniverse",229,302,2.4,4],["tacn",383,356,2.4,4],["theredpill",333,179,2.4,4],["theydidthemath",329,508,2.4,4],["tppkappa",352,291,2.4,4],["truewomensliberation",225,141,2.4,4],["uncensorednews",439,298,2.4,4],["undertale",316,245,2.4,4],["wayofthebern",460,327,2.4,4],["xxfitness",439,322,2.4,4],["adviceanimals",470,312,2.2,3],["amdhelp",276,317,2.2,3],["antiatheismwatch",313,304,2.2,3],["applehelp",296,245,2.2,3],["asktransgender",277,424,2.2,3],["asktrp",352,114,2.2,3],["atlantahawks",224,244,2.2,3],["badpolitics",381,225,2.2,3],["badsocialscience",374,361,2.2,3],["battlefield_one",396,90,2.2,3],["bipolar",436,227,2.2,3],["bjj",305,134,2.2,3],["chicagobulls",295,351,2.2,3],["childfree",350,396,2.2,3],["china",145,341,2.2,3],["confession",327,324,2.2,3],["cryptospread",430,238,2.2,3],["dc_cinematic",412,426,2.2,3],["deadbedrooms",301,313,2.2,3],["debatereligion",271,178,2.2,3],["diablo3witchdoctors",165,245,2.2,3],["dota2trade",317,437,2.2,3],["elitetraders",371,170,2.2,3],["enlightenedbirdmen",350,417,2.2,3],["enough_sanders_spam",495,258,2.2,3],["enoughhillhate",532,283,2.2,3],["europemeta",450,224,2.2,3],["exnocontact",299,432,2.2,3],["financialindependence",416,294,2.2,3],["foreverunwanted",377,187,2.2,3],["gaybros",483,388,2.2,3],["girlgamers",239,271,2.2,3],["hinduism",527,307,2.2,3],["homestuck",255,338,2.2,3],["justiceporn",324,491,2.2,3],["kossacks_for_sanders",451,322,2.2,3],["lakers",394,199,2.2,3],["legaladviceofftopic",213,306,2.2,3],["lgg4",279,344,2.2,3],["lsd",475,342,2.2,3],["mac",278,198,2.2,3],["mentalhealth",289,240,2.2,3],["mildlyinteresting",341,396,2.2,3],["modclub",242,214,2.2,3],["motorcycles",152,323,2.2,3],["opiates",393,286,2.2,3],["pakistan",297,235,2.2,3],["palestineintifada",540,170,2.2,3],["pcgamingtechsupport",459,271,2.2,3],["pokemon",361,126,2.2,3],["pokemongiveaway",333,89,2.2,3],["political_revolution",570,252,2.2,3],["psychiatry",367,184,2.2,3],["pureasoiaf",503,238,2.2,3],["quantikxanax",436,290,2.2,3],["quityourbullshit",323,186,2.2,3],["roninattheedgeoftime",340,417,2.2,3],["russia",503,381,2.2,3],["shitsocialismsays",334,402,2.2,3],["starcraft",221,328,2.2,3],["team60s",507,368,2.2,3],["theoryofreddit",326,396,2.2,3],["trollxchromosomes",377,340,2.2,3],["truechristian",160,362,2.2,3],["truedota2",301,409,2.2,3],["trueredditdrama",316,298,2.2,3],["ukrainianconflict",409,384,2.2,3],["unresolvedmysteries",390,457,2.2,3],["vertcoinmining",258,265,2.2,3],["vzla",346,426,2.2,3],["windows",384,367,2.2,3],["writing",372,370,2.2,3],["24hoursupport",449,241,2.0,2],["againstmarijuana",291,170,2.0,2],["ainbow",274,132,2.0,2],["anarcho_reaction",334,221,2.0,2],["androidcirclejerk",410,209,2.0,2],["androiddev",436,348,2.0,2],["asianmasculinity",450,149,2.0,2],["askaconservative",335,197,2.0,2],["askmrp",231,208,2.0,2],["asksocialscience",360,397,2.0,2],["askthe_donald",561,356,2.0,2],["assistance",358,332,2.0,2],["azirmains",127,398,2.0,2],["badlegaladvice",343,404,2.0,2],["badlinguistics",278,364,2.0,2],["badphilosophy2",336,133,2.0,2],["bestoflegaladvice",251,305,2.0,2],["bitcoin_classic",526,470,2.0,2],["books",390,350,2.0,2],["borrow",414,302,2.0,2],["butthurtcoin",542,368,2.0,2],["cardinals",323,174,2.0,2],["censorship",543,253,2.0,2],["churchofthebutton",339,170,2.0,2],["circlejerkseattle",373,206,2.0,2],["cleganebowl",472,388,2.0,2],["clevelandcavs",389,177,2.0,2],["communism",409,453,2.0,2],["conspiracygrumps",351,386,2.0,2],["copypasta",311,249,2.0,2],["creepy",363,466,2.0,2],["cricket",241,337,2.0,2],["cryptomarkets",440,246,2.0,2],["dataisbeautiful",441,262,2.0,2],["debateanatheist",179,275,2.0,2],["digitalcartel",490,338,2.0,2],["diybeauty",384,271,2.0,2],["dogecointranslation",357,407,2.0,2],["dreadfort",339,187,2.0,2],["drkcoin",503,458,2.0,2],["economics",289,432,2.0,2],["eliteexplorers",307,335,2.0,2],["eliteminers",227,191,2.0,2],["elitewings",223,254,2.0,2],["ellenpaoinaction",515,229,2.0,2],["empiredidnothingwrong",183,250,2.0,2],["exchristian",153,385,2.0,2],["fatlogic",322,259,2.0,2],["feminism",449,311,2.0,2],["firewoodvapes",358,286,2.0,2],["fivenightsatfangames",467,166,2.0,2],["fnafb",361,87,2.0,2],["frdbroke",476,304,2.0,2],["fullcommunism",495,330,2.0,2],["fullstalinism",466,134,2.0,2],["gcdebatesqt",276,226,2.0,2],["gearvr",343,178,2.0,2],["gender_critical",356,352,2.0,2],["getmotivated",449,380,2.0,2],["history",205,340,2.0,2],["historynetwork",307,476,2.0,2],["holy0",451,302,2.0,2],["howardstern",353,344,2.0,2],["insertions",308,295,2.0,2],["internethitlers",445,253,2.0,2],["iran",431,316,2.0,2],["joinrobin",429,175,2.0,2],["justunsubbed",315,191,2.0,2],["karmacourtattorneys",421,187,2.0,2],["kcroyals",452,163,2.0,2],["keto",234,384,2.0,2],["killthosewhodisagree",551,318,2.0,2],["kings",249,204,2.0,2],["kitchenconfidential",261,219,2.0,2],["labouruk",340,145,2.0,2],["lgbt",443,402,2.0,2],["madmudmen",295,383,2.0,2],["medical",356,326,2.0,2],["metametametacanada",367,105,2.0,2],["monitors",236,251,2.0,2],["moviescirclejerk",246,135,2.0,2],["mr_trump",276,282,2.0,2],["nascar",268,298,2.0,2],["newyorkforsanders",543,295,2.0,2],["nottheonion",354,377,2.0,2],["nvidia",354,269,2.0,2],["operationbarbarossa",386,435,2.0,2],["orlandomagic",352,360,2.0,2],["osx",336,236,2.0,2],["pkmngiveawayrefs",304,90,2.0,2],["portland",369,252,2.0,2],["progresspics",266,416,2.0,2],["ps2ceres",300,187,2.0,2],["ps4planetside2",406,192,2.0,2],["purebattlefield",431,163,2.0,2],["pussypassdenied",320,318,2.0,2],["python",286,282,2.0,2],["rbnbookclub",438,331,2.0,2],["recruitcs",201,386,2.0,2],["royalbluevi",408,476,2.0,2],["seattle",424,226,2.0,2],["seduction",165,270,2.0,2],["shittheadminssay",317,326,2.0,2],["sixers",328,161,2.0,2],["soapboxbanhammer",239,357,2.0,2],["sorceryofthespectacle",537,204,2.0,2],["srsdiscussion",391,416,2.0,2],["stalinsquadsezwhat",280,257,2.0,2],["stims",424,430,2.0,2],["streetfightermods",216,356,2.0,2],["sweden",524,361,2.0,2],["tacsuncensored",338,212,2.0,2],["teamredditteams",145,441,2.0,2],["tf2shitposterclub",294,264,2.0,2],["the_farage",243,224,2.0,2],["topmindsofnolibswatch",431,394,2.0,2],["torontoraptors",365,385,2.0,2],["tranypanda",303,145,2.0,2],["travel",421,336,2.0,2],["truegaming",287,390,2.0,2],["truetf2",429,194,2.0,2],["ukipparty",290,344,2.0,2],["ukraina",450,345,2.0,2],["ukraine",346,375,2.0,2],["ultrawidemasterrace",398,265,2.0,2],["unbiasedworldnews",258,280,2.0,2],["unknownartefact",360,163,2.0,2],["watercooling",271,306,2.0,2],["wec",226,362,2.0,2],["wiiu",455,337,2.0,2],["wikiinaction",197,260,2.0,2],["womenswrestling",430,358,2.0,2],["wwiipics",223,271,2.0,2],["1200isplenty",410,416,1.7,1],["59s",307,458,1.7,1],["aadiscussions",206,179,1.7,1],["againstkarmawhores",462,378,1.7,1],["againstthechimpire",405,373,1.7,1],["amiibo",366,420,1.7,1],["ancap_bestarguments",429,410,1.7,1],["antisemitismwatch",347,208,1.7,1],["anythinggoesnews",548,231,1.7,1],["aquamarinesbarracks",440,473,1.7,1],["asablackman",158,203,1.7,1],["asianamerican",214,258,1.7,1],["askberniesupporters",369,404,1.7,1],["askeconomics",235,373,1.7,1],["askhillarysupporters",591,336,1.7,1],["askpsychology",216,280,1.7,1],["asksciencediscussion",363,485,1.7,1],["askseddit",167,217,1.7,1],["asoiafcirclejerk",365,257,1.7,1],["ayymd",350,200,1.7,1],["bad_religion",126,351,1.7,1],["badwomensanatomy",403,202,1.7,1],["bandnames",301,499,1.7,1],["basicincome",245,398,1.7,1],["berkeley",272,378,1.7,1],["betterbitcoin",503,483,1.7,1],["bitcointip",537,449,1.7,1],["bloodbornelore",471,216,1.7,1],["bodyweightfitness",466,350,1.7,1],["bpd",431,373,1.7,1],["brockturnerinnocent",351,336,1.7,1],["broodwar",170,316,1.7,1],["brum",381,146,1.7,1],["buttonaftermath",447,191,1.7,1],["byu",225,320,1.7,1],["camelhoarder101",392,476,1.7,1],["canadapolitics",508,205,1.7,1],["canon",500,353,1.7,1],["canonn",209,272,1.7,1],["cars",461,207,1.7,1],["ccj2",220,220,1.7,1],["ceruleanforlife",348,486,1.7,1],["chancetherapper",395,232,1.7,1],["chrisolivertimes",338,253,1.7,1],["christianitymeta",346,267,1.7,1],["circlejerkpdx",320,165,1.7,1],["civbeyondearth",257,407,1.7,1],["comics",275,453,1.7,1],["communism101",382,498,1.7,1],["computers",479,330,1.7,1],["consolemasterrace",379,176,1.7,1],["consoleproletariat",291,200,1.7,1],["constructivecrisicism",207,206,1.7,1],["cookieclicker",389,514,1.7,1],["counterstrike",421,277,1.7,1],["creepypms",250,355,1.7,1],["criticalactivism",562,213,1.7,1],["cscareerquestions",200,249,1.7,1],["csgo",261,444,1.7,1],["csgolounge",217,439,1.7,1],["de",286,369,1.7,1],["debateachristian",242,117,1.7,1],["debatefascism",425,460,1.7,1],["debatenazism",520,253,1.7,1],["deletenothing",414,148,1.7,1],["destinyjournals",197,297,1.7,1],["detroitpistons",238,286,1.7,1],["deusex",333,206,1.7,1],["diabetes",254,223,1.7,1],["dmt",453,422,1.7,1],["dogeeconomists",458,401,1.7,1],["drugnerds",359,266,1.7,1],["drugscirclejerk",468,284,1.7,1],["dubai",375,245,1.7,1],["ducati",137,293,1.7,1],["eatcheapandhealthy",181,411,1.7,1],["eldertrees",279,150,1.7,1],["eliteantal",352,155,1.7,1],["elitebountyhunters",238,198,1.7,1],["elitetankers",290,150,1.7,1],["ellenpaohate",317,406,1.7,1],["everymanshouldknow",322,113,1.7,1],["exredpill",377,73,1.7,1],["f1resultsbot",382,242,1.7,1],["facepalm",440,311,1.7,1],["fallout4builds",405,136,1.7,1],["fantasylcs",144,410,1.7,1],["feels",384,412,1.7,1],["feminismformen",470,271,1.7,1],["flytapemakesfunofyou",300,205,1.7,1],["fountainpens",244,454,1.7,1],["freepoldiscussion",551,339,1.7,1],["fringly",465,335,1.7,1],["futureschoolshooters",371,392,1.7,1],["germany",504,192,1.7,1],["gmo",204,232,1.7,1],["goldandblack",356,437,1.7,1],["gratefuldoe",436,368,1.7,1],["gta",455,178,1.7,1],["gtaglitches",470,230,1.7,1],["gulag",254,272,1.7,1],["halocirclejerk",334,446,1.7,1],["harasser",266,262,1.7,1],["hatesubredditoftheday",378,399,1.7,1],["hearthdecklists",431,215,1.7,1],["hijabis",439,236,1.7,1],["hiphopimages",378,423,1.7,1],["holofractal",350,299,1.7,1],["hotsreplaydata",264,167,1.7,1],["ice_poseidon",196,202,1.7,1],["ideasforaskreddit",421,397,1.7,1],["ideasforcmv",180,299,1.7,1],["imgoingtohellforthis",280,443,1.7,1],["indianents",308,209,1.7,1],["iranian",458,390,1.7,1],["irishhistory",340,471,1.7,1],["jadehelm",511,293,1.7,1],["jamesbond",375,448,1.7,1],["java",320,132,1.7,1],["jontroncirclejerk",213,240,1.7,1],["judo",270,120,1.7,1],["kapppa",389,278,1.7,1],["karmaconspiracy",222,394,1.7,1],["lawlzformod",209,128,1.7,1],["leagueofmemes",114,379,1.7,1],["learnpython",193,334,1.7,1],["linux",233,293,1.7,1],["loleventvods",160,459,1.7,1],["longdistance",374,380,1.7,1],["louie",232,226,1.7,1],["lylestevik",359,504,1.7,1],["makinghiphop",326,441,1.7,1],["marketing",394,381,1.7,1],["marriage",376,217,1.7,1],["martialarts",231,237,1.7,1],["martinomalley",517,312,1.7,1],["marvelstudios",459,457,1.7,1],["massachusetts4sanders",482,194,1.7,1],["mavericks",392,153,1.7,1],["medicine",293,310,1.7,1],["meditation",492,284,1.7,1],["mh370",406,174,1.7,1],["mildredditdrama",264,104,1.7,1],["milliondollarextreme",217,292,1.7,1],["mockkarmacourt",530,319,1.7,1],["morbidreality",415,490,1.7,1],["mtf",183,361,1.7,1],["mumbai",240,324,1.7,1],["mvc3",473,321,1.7,1],["nasa",194,288,1.7,1],["nbacirclejerk",435,274,1.7,1],["needadvice",365,445,1.7,1],["needforspeed",183,342,1.7,1],["negareddit",401,286,1.7,1],["nerdfighters",164,351,1.7,1],["nevertoomanymlpsubs",386,213,1.7,1],["newjerseyfreakshow",463,304,1.7,1],["news_mods_must_resign",316,266,1.7,1],["notinteresting",272,409,1.7,1],["nyancoins",493,395,1.7,1],["nyc",297,179,1.7,1],["oculusnsfw",427,205,1.7,1],["ootp",371,136,1.7,1],["openbroke",124,269,1.7,1],["orioles",451,114,1.7,1],["overclocking",387,294,1.7,1],["overwatchuniversity",311,412,1.7,1],["palestinianconflict",447,269,1.7,1],["pandemichorde",283,162,1.7,1],["paydaytheheist",278,397,1.7,1],["philippines",373,159,1.7,1],["pornfree",516,218,1.7,1],["postnationalist",552,271,1.7,1],["praxacceptance",371,413,1.7,1],["privacy",505,308,1.7,1],["pure",467,239,1.7,1],["quinnmains",228,473,1.7,1],["rage",376,473,1.7,1],["rainbow6",437,182,1.7,1],["raldi",310,345,1.7,1],["randomactsofcsgo",391,360,1.7,1],["rant",248,410,1.7,1],["rational_liberty",272,290,1.7,1],["rbnlegaladvice",417,405,1.7,1],["rcigarsbattlezone",306,195,1.7,1],["realestate",236,408,1.7,1],["redditcensorship",505,340,1.7,1],["redditdota2league",180,379,1.7,1],["relevantxkcd",353,368,1.7,1],["rengarmains",104,409,1.7,1],["riotfreelol",420,286,1.7,1],["ripcity",467,183,1.7,1],["ripster",170,182,1.7,1],["romania",457,233,1.7,1],["romerules",430,127,1.7,1],["roosterteeth",409,365,1.7,1],["rsdarkscape",183,230,1.7,1],["sargonofakkad",251,388,1.7,1],["schizophrenia",390,132,1.7,1],["scjerk",266,226,1.7,1],["seattleshitshow",272,232,1.7,1],["shills",438,156,1.7,1],["shit_ets_says",367,194,1.7,1],["shiteuropeanssay",423,258,1.7,1],["shitindiansays",464,433,1.7,1],["shitshitpost",297,391,1.7,1],["shittysmashgifs",266,398,1.7,1],["shtayawhileandlisten",387,193,1.7,1],["siliconvalleyhbo",398,342,1.7,1],["sino",127,315,1.7,1],["smallbusiness",251,435,1.7,1],["smitepro",400,427,1.7,1],["socialanxiety",390,221,1.7,1],["socialismvcapitalism",309,431,1.7,1],["srsgaming",221,207,1.7,1],["srsmeta",157,297,1.7,1],["stannisthemantis",509,417,1.7,1],["steamteamred",316,150,1.7,1],["strawmanharris",343,195,1.7,1],["suns",421,360,1.7,1],["survivinginfidelity",230,428,1.7,1],["swtor",186,214,1.7,1],["talesfromyourserver",426,448,1.7,1],["team60sreb",562,306,1.7,1],["teenrelationships",292,479,1.7,1],["the_asylum",446,368,1.7,1],["the_donaldunleashed",234,184,1.7,1],["thebarons",433,423,1.7,1],["thefempill",349,227,1.7,1],["thegreyhopeful",490,363,1.7,1],["therecordcorrected",325,219,1.7,1],["thorgf",167,333,1.7,1],["timberwolves",257,348,1.7,1],["tipofmytongue",399,224,1.7,1],["tmobile",286,262,1.7,1],["topcuntsofreddit",376,197,1.7,1],["topmind_amas_debates",491,304,1.7,1],["torontobluejays",380,313,1.7,1],["tr4shbros",342,437,1.7,1],["transfascism",444,277,1.7,1],["transgenderuk",224,454,1.7,1],["tripsit",376,433,1.7,1],["trollstationone",356,143,1.7,1],["trollychromosome",423,249,1.7,1],["trueaskreddit",276,477,1.7,1],["truefilm",402,409,1.7,1],["trump",535,378,1.7,1],["ule88",455,280,1.7,1],["unexpected",313,362,1.7,1],["uspolitics",591,211,1.7,1],["vac_porn",223,340,1.7,1],["vacsucks",248,380,1.7,1],["vancouver",402,157,1.7,1],["videos_discussion",534,335,1.7,1],["violentleft",541,394,1.7,1],["virtualreality",373,333,1.7,1],["voat",256,173,1.7,1],["warcraftlore",365,329,1.7,1],["warthunder",271,191,1.7,1],["waxpen",247,178,1.7,1],["werthaminaction",391,270,1.7,1],["whiterights",432,305,1.7,1],["winphonecirclejerk",477,155,1.7,1],["wmma",444,212,1.7,1],["worldcryptonetwork",503,438,1.7,1],["worldofpvp",204,310,1.7,1],["worldoftanks",441,338,1.7,1],["wowservers",331,425,1.7,1],["wvforsanders",531,348,1.7,1],["yogscast",330,365,1.7,1],["zjcontroversy",223,309,1.7,1],["zoophilia",348,306,1.7,1]];
+const edges=[[1,806,1],[1,112,1],[1,79,1],[1,416,1],[1,95,1],[1,48,1],[1,621,1],[1,512,1],[1,701,1],[1,51,1],[1,74,1],[1,49,1],[1,588,1],[1,508,1],[1,720,1],[1,316,1],[1,134,1],[1,172,1],[0,638,1],[0,370,1],[0,97,1],[0,22,1],[0,117,1],[0,95,1],[0,121,1],[0,386,1],[0,261,1],[0,766,1],[0,223,1],[0,118,1],[0,817,1],[0,599,1],[0,253,1],[0,721,1],[0,402,1],[0,15,1],[0,712,1],[0,681,1],[0,289,1],[0,825,1],[0,268,1],[0,463,1],[0,227,1],[0,838,1],[0,50,1],[0,111,1],[0,195,1],[0,185,1],[0,25,1],[0,182,1],[0,768,1],[0,172,1],[0,762,1],[0,127,1],[0,432,1],[0,124,1],[0,839,1],[0,492,1],[0,63,1],[0,41,1],[0,747,1],[0,545,1],[0,323,1],[0,380,1],[0,738,1],[0,287,1],[0,46,1],[0,773,1],[0,31,1],[0,34,1],[0,71,1],[0,478,1],[0,844,1],[0,461,1],[0,228,1],[0,547,1],[0,658,1],[0,535,1],[0,58,1],[0,633,1],[0,459,1],[0,191,1],[0,848,1],[0,3,1],[0,757,1],[0,208,1],[10,72,1],[10,793,1],[10,30,1],[10,741,1],[10,49,1],[13,378,1],[13,5,1],[7,402,1],[7,12,1],[7,54,1],[7,660,1],[7,185,1],[7,5,1],[7,107,1],[7,365,1],[5,28,1],[5,700,1],[5,260,1],[5,215,1],[5,157,1],[5,312,1],[5,75,1],[5,546,1],[5,515,1],[5,736,1],[5,202,1],[5,45,1],[5,653,1],[5,69,1],[5,302,1],[5,732,1],[5,211,1],[5,208,1],[5,50,1],[5,8,1],[5,228,1],[5,77,1],[5,668,1],[5,59,1],[5,107,1],[5,49,1],[5,92,1],[3,665,1],[3,366,1],[3,289,1],[3,826,1],[3,36,1],[3,145,1],[3,475,1],[3,97,1],[3,755,1],[3,159,1],[3,215,1],[3,435,1],[3,270,1],[3,800,1],[3,415,1],[3,822,1],[3,688,1],[3,600,1],[3,454,1],[3,219,1],[3,503,1],[3,28,1],[3,723,1],[3,440,1],[3,34,1],[3,759,1],[3,601,1],[3,690,1],[3,522,1],[8,355,1],[8,58,1],[8,143,1],[8,6,1],[8,350,1],[8,141,1],[8,127,1],[8,39,1],[8,204,1],[8,280,1],[8,256,1],[8,434,1],[11,60,1],[11,566,1],[11,380,1],[11,21,1],[16,38,1],[16,83,1],[29,2,1],[2,694,1],[2,180,1],[2,26,1],[2,779,1],[2,184,1],[2,474,1],[2,59,1],[2,62,1],[2,586,1],[2,550,1],[2,314,1],[2,241,1],[2,203,1],[2,159,1],[2,235,1],[20,451,1],[20,77,1],[20,204,1],[20,75,1],[20,79,1],[9,112,1],[9,508,1],[9,526,1],[9,764,1],[9,215,1],[9,49,1],[24,374,1],[24,743,1],[32,627,1],[32,69,1],[32,443,1],[6,604,1],[6,326,1],[6,430,1],[6,603,1],[17,91,1],[38,15,1],[38,189,1],[38,136,1],[38,781,1],[21,62,1],[21,83,1],[12,502,1],[12,26,1],[12,18,1],[12,135,1],[12,261,1],[12,402,1],[12,509,1],[12,671,1],[12,608,1],[12,369,1],[74,731,1],[47,396,1],[47,228,1],[47,311,1],[67,802,1],[27,322,1],[27,391,1],[27,706,1],[27,798,1],[81,43,1],[85,746,1],[68,124,1],[45,176,1],[19,491,1],[19,98,1],[19,479,1],[19,77,1],[19,295,1],[19,28,1],[19,598,1],[19,436,1],[19,529,1],[19,48,1],[65,622,1],[65,436,1],[52,106,1],[52,159,1],[64,286,1],[64,729,1],[64,102,1],[42,26,1],[42,775,1],[42,345,1],[23,167,1],[23,767,1],[23,63,1],[23,705,1],[23,702,1],[23,39,1],[23,664,1],[94,754,1],[89,685,1],[89,772,1],[44,191,1],[50,181,1],[50,143,1],[50,14,1],[14,791,1],[14,58,1],[14,674,1],[14,83,1],[14,292,1],[14,760,1],[14,584,1],[14,202,1],[14,498,1],[18,49,1],[30,48,1],[30,175,1],[30,792,1],[30,145,1],[30,404,1],[30,834,1],[30,323,1],[86,612,1],[93,90,1],[35,680,1],[15,478,1],[15,408,1],[15,318,1],[15,846,1],[15,715,1],[15,713,1],[4,62,1],[4,147,1],[4,280,1],[4,253,1],[4,228,1],[4,270,1],[4,249,1],[4,159,1],[4,529,1],[4,348,1],[4,669,1],[4,592,1],[4,832,1],[4,135,1],[4,58,1],[4,215,1],[4,824,1],[4,83,1],[4,289,1],[4,208,1],[4,520,1],[4,131,1],[4,204,1],[4,498,1],[84,28,1],[84,438,1],[98,511,1],[105,722,1],[31,179,1],[31,765,1],[87,158,1],[87,71,1],[76,683,1],[76,392,1],[76,510,1],[34,72,1],[34,70,1],[34,97,1],[34,827,1],[34,40,1],[34,467,1],[34,77,1],[34,187,1],[43,193,1],[43,263,1],[80,444,1],[80,670,1],[80,785,1],[53,682,1],[53,39,1],[116,164,1],[28,602,1],[28,136,1],[28,49,1],[28,260,1],[104,502,1],[48,479,1],[48,392,1],[108,79,1],[108,687,1],[115,774,1],[55,643,1],[55,228,1],[126,770,1],[126,69,1],[41,691,1],[41,805,1],[41,153,1],[66,312,1],[66,159,1],[49,289,1],[51,26,1],[51,803,1],[61,777,1],[22,617,1],[22,282,1],[22,315,1],[22,648,1],[22,527,1],[22,79,1],[22,263,1],[134,172,1],[26,582,1],[26,667,1],[26,814,1],[26,188,1],[26,62,1],[26,813,1],[39,277,1],[39,163,1],[39,124,1],[39,150,1],[39,128,1],[39,404,1],[39,564,1],[39,242,1],[39,629,1],[39,63,1],[39,190,1],[39,179,1],[39,171,1],[69,198,1],[69,277,1],[69,283,1],[69,628,1],[69,150,1],[69,139,1],[69,179,1],[69,124,1],[69,242,1],[62,71,1],[62,509,1],[62,70,1],[63,583,1],[63,784,1],[63,816,1],[63,651,1],[59,58,1],[59,725,1],[59,365,1],[59,419,1],[95,699,1],[95,726,1],[140,242,1],[75,314,1],[75,92,1],[75,311,1],[40,77,1],[111,830,1],[92,166,1],[92,662,1],[92,203,1],[158,796,1],[129,149,1],[78,492,1],[78,606,1],[143,311,1],[143,475,1],[143,58,1],[127,215,1],[154,710,1],[154,97,1],[154,788,1],[154,96,1],[157,77,1],[164,110,1],[164,345,1],[99,464,1],[99,707,1],[169,459,1],[91,842,1],[54,96,1],[54,666,1],[54,365,1],[54,280,1],[187,79,1],[188,750,1],[144,202,1],[72,780,1],[72,808,1],[72,398,1],[46,797,1],[46,728,1],[46,810,1],[46,644,1],[128,145,1],[96,355,1],[96,275,1],[96,461,1],[96,763,1],[96,102,1],[168,350,1],[83,678,1],[83,431,1],[83,70,1],[205,131,1],[177,641,1],[177,585,1],[102,305,1],[102,646,1],[102,761,1],[77,369,1],[77,176,1],[77,735,1],[77,719,1],[71,235,1],[71,58,1],[71,745,1],[79,176,1],[79,642,1],[79,112,1],[119,693,1],[70,442,1],[70,472,1],[82,616,1],[82,656,1],[82,303,1],[82,655,1],[82,657,1],[150,833,1],[150,739,1],[210,769,1],[210,716,1],[121,470,1],[207,194,1],[207,483,1],[131,375,1],[201,257,1],[183,301,1],[136,271,1],[73,829,1],[73,758,1],[73,632,1],[73,828,1],[73,124,1],[73,432,1],[73,636,1],[73,273,1],[217,179,1],[194,596,1],[194,483,1],[190,753,1],[190,539,1],[145,260,1],[145,689,1],[167,744,1],[167,124,1],[175,474,1],[175,139,1],[112,343,1],[112,734,1],[137,737,1],[211,267,1],[211,106,1],[189,589,1],[189,748,1],[189,253,1],[185,618,1],[185,580,1],[185,451,1],[141,222,1],[141,807,1],[139,663,1],[222,579,1],[58,717,1],[58,444,1],[58,456,1],[58,485,1],[58,786,1],[58,625,1],[219,302,1],[97,256,1],[97,147,1],[97,704,1],[159,322,1],[159,186,1],[223,782,1],[162,799,1],[272,613,1],[106,391,1],[165,408,1],[198,124,1],[198,564,1],[299,676,1],[257,677,1],[180,654,1],[246,837,1],[232,334,1],[243,380,1],[214,431,1],[283,179,1],[118,326,1],[118,449,1],[118,812,1],[149,695,1],[149,811,1],[149,823,1],[298,673,1],[275,615,1],[203,547,1],[153,358,1],[153,819,1],[153,649,1],[153,650,1],[153,647,1],[184,590,1],[231,370,1],[204,672,1],[204,614,1],[306,437,1],[273,789,1],[181,594,1],[290,637,1],[179,795,1],[179,836,1],[208,563,1],[344,403,1],[240,756,1],[240,124,1],[277,171,1],[147,467,1],[147,430,1],[147,771,1],[171,242,1],[171,730,1],[301,686,1],[327,539,1],[247,597,1],[287,329,1],[353,733,1],[258,679,1],[284,845,1],[284,835,1],[284,843,1],[292,640,1],[346,809,1],[363,370,1],[267,749,1],[267,253,1],[239,587,1],[239,619,1],[330,605,1],[124,645,1],[124,624,1],[124,242,1],[124,847,1],[286,790,1],[256,727,1],[186,841,1],[202,591,1],[202,751,1],[202,454,1],[307,703,1],[307,635,1],[241,696,1],[433,801,1],[318,563,1],[318,831,1],[423,422,1],[224,815,1],[224,514,1],[224,740,1],[304,435,1],[343,752,1],[280,289,1],[439,567,1],[285,248,1],[285,607,1],[285,414,1],[425,248,1],[351,383,1],[351,776,1],[358,412,1],[376,326,1],[413,533,1],[264,578,1],[264,515,1],[384,698,1],[248,593,1],[248,522,1],[245,566,1],[245,610,1],[245,260,1],[387,787,1],[262,697,1],[262,370,1],[390,714,1],[366,631,1],[342,661,1],[342,527,1],[397,424,1],[371,348,1],[371,408,1],[417,652,1],[377,818,1],[377,520,1],[377,724,1],[431,442,1],[302,684,1],[302,709,1],[302,620,1],[253,820,1],[253,849,1],[436,491,1],[639,392,1],[391,711,1],[470,794,1],[326,533,1],[675,440,1],[440,708,1],[442,485,1],[314,783,1],[314,581,1],[314,512,1],[430,567,1],[449,840,1],[503,718,1],[609,432,1],[469,778,1],[469,545,1],[546,595,1],[456,464,1],[611,511,1],[526,804,1],[463,444,1],[435,821,1],[404,630,1],[365,659,1],[510,692,1],[514,742,1],[472,626,1],[634,550,1],[623,535,1],[1,447,2],[1,38,2],[1,525,2],[1,21,2],[0,434,2],[0,419,2],[0,21,2],[0,39,2],[0,169,2],[0,355,2],[0,221,2],[0,518,2],[0,416,2],[0,131,2],[0,360,2],[0,540,2],[0,203,2],[0,106,2],[0,438,2],[0,375,2],[0,260,2],[0,157,2],[0,458,2],[10,42,2],[10,9,2],[10,131,2],[13,54,2],[7,378,2],[5,106,2],[5,36,2],[5,387,2],[5,232,2],[5,111,2],[5,23,2],[5,176,2],[5,96,2],[5,127,2],[5,80,2],[5,417,2],[5,291,2],[5,20,2],[3,304,2],[3,280,2],[3,27,2],[3,350,2],[3,106,2],[8,366,2],[8,208,2],[8,61,2],[11,136,2],[11,43,2],[16,70,2],[16,60,2],[16,21,2],[25,186,2],[2,97,2],[2,12,2],[2,318,2],[2,49,2],[2,79,2],[2,270,2],[2,480,2],[2,71,2],[2,321,2],[20,4,2],[20,123,2],[9,147,2],[24,572,2],[24,530,2],[24,524,2],[32,445,2],[6,462,2],[6,484,2],[17,155,2],[38,60,2],[38,70,2],[21,4,2],[12,70,2],[47,58,2],[47,304,2],[67,106,2],[27,64,2],[45,321,2],[19,227,2],[52,102,2],[64,322,2],[23,557,2],[23,457,2],[44,452,2],[50,97,2],[14,448,2],[14,136,2],[18,323,2],[30,28,2],[30,4,2],[30,575,2],[30,345,2],[35,310,2],[35,538,2],[35,39,2],[35,300,2],[15,528,2],[15,28,2],[4,92,2],[4,555,2],[4,76,2],[4,184,2],[4,398,2],[4,455,2],[4,516,2],[4,224,2],[98,513,2],[31,39,2],[31,437,2],[34,191,2],[34,424,2],[43,465,2],[43,103,2],[80,75,2],[28,549,2],[28,551,2],[28,59,2],[104,500,2],[48,460,2],[55,124,2],[55,242,2],[41,531,2],[66,348,2],[51,560,2],[61,576,2],[22,137,2],[22,338,2],[22,228,2],[22,482,2],[26,369,2],[39,166,2],[39,258,2],[69,569,2],[63,574,2],[59,476,2],[140,554,2],[75,127,2],[156,453,2],[78,264,2],[127,386,2],[99,507,2],[99,556,2],[54,493,2],[72,397,2],[72,159,2],[46,548,2],[46,471,2],[46,532,2],[46,517,2],[83,552,2],[83,177,2],[102,383,2],[102,542,2],[71,570,2],[71,147,2],[79,489,2],[119,136,2],[119,505,2],[119,504,2],[82,488,2],[82,486,2],[82,487,2],[82,571,2],[82,166,2],[82,198,2],[150,240,2],[150,501,2],[163,422,2],[201,443,2],[73,179,2],[73,543,2],[166,124,2],[123,343,2],[137,477,2],[137,282,2],[117,558,2],[117,565,2],[117,262,2],[141,433,2],[141,506,2],[216,296,2],[213,468,2],[97,118,2],[162,149,2],[162,490,2],[230,497,2],[165,371,2],[180,446,2],[246,494,2],[243,499,2],[118,450,2],[149,390,2],[265,523,2],[254,338,2],[153,553,2],[153,412,2],[231,495,2],[255,496,2],[181,270,2],[259,561,2],[313,537,2],[249,403,2],[247,374,2],[271,577,2],[239,544,2],[186,562,2],[186,384,2],[241,541,2],[396,521,2],[534,423,2],[224,466,2],[568,439,2],[285,425,2],[351,358,2],[376,413,2],[264,536,2],[248,414,2],[360,481,2],[519,245,2],[245,559,2],[473,262,2],[342,573,2],[415,311,2],[1,10,3],[1,18,3],[1,135,3],[0,329,3],[0,87,3],[0,271,3],[0,8,3],[0,418,3],[0,330,3],[0,33,3],[0,428,3],[0,381,3],[0,65,3],[0,215,3],[0,59,3],[0,202,3],[10,287,3],[10,33,3],[5,14,3],[5,38,3],[5,184,3],[5,145,3],[5,6,3],[3,181,3],[3,2,3],[3,149,3],[3,58,3],[3,407,3],[8,4,3],[8,20,3],[16,14,3],[2,9,3],[2,131,3],[2,40,3],[2,6,3],[9,30,3],[9,12,3],[32,421,3],[6,155,3],[6,41,3],[6,43,3],[6,137,3],[38,208,3],[21,292,3],[21,70,3],[47,75,3],[67,334,3],[27,400,3],[45,51,3],[19,87,3],[52,286,3],[64,106,3],[23,73,3],[35,313,3],[35,173,3],[15,312,3],[31,183,3],[31,301,3],[31,73,3],[31,394,3],[34,66,3],[43,172,3],[53,284,3],[28,170,3],[41,427,3],[61,353,3],[22,389,3],[22,186,3],[90,310,3],[101,103,3],[26,79,3],[69,247,3],[62,147,3],[132,405,3],[46,379,3],[46,385,3],[46,409,3],[128,393,3],[96,410,3],[168,401,3],[71,373,3],[79,172,3],[70,214,3],[82,395,3],[121,426,3],[175,171,3],[117,179,3],[141,429,3],[139,296,3],[58,97,3],[58,256,3],[220,420,3],[106,388,3],[118,411,3],[249,344,3],[240,277,3],[147,399,3],[171,258,3],[171,124,3],[172,406,3],[327,382,3],[346,363,3],[267,239,3],[282,441,3],[291,300,3],[307,241,3],[1,368,4],[0,19,4],[0,61,4],[0,232,4],[0,57,4],[0,45,4],[0,69,4],[0,347,4],[0,316,4],[0,37,4],[10,18,4],[7,261,4],[5,119,4],[5,97,4],[5,135,4],[5,58,4],[8,2,4],[8,47,4],[8,181,4],[2,77,4],[2,28,4],[2,298,4],[2,123,4],[2,204,4],[9,203,4],[6,263,4],[12,325,4],[12,62,4],[27,102,4],[65,227,4],[44,359,4],[14,214,4],[36,295,4],[36,196,4],[93,324,4],[35,335,4],[15,331,4],[15,184,4],[31,306,4],[53,333,4],[22,339,4],[22,337,4],[22,254,4],[26,112,4],[111,265,4],[78,372,4],[99,364,4],[54,352,4],[46,356,4],[46,259,4],[128,336,4],[83,243,4],[82,283,4],[163,367,4],[73,290,4],[167,117,4],[139,341,4],[58,149,4],[162,362,4],[299,257,4],[180,246,4],[180,153,4],[118,354,4],[118,357,4],[328,303,4],[332,315,4],[349,305,4],[340,275,4],[231,255,4],[273,361,4],[0,159,5],[0,20,5],[0,99,5],[0,12,5],[0,53,5],[2,34,5],[2,15,5],[20,9,5],[6,101,5],[6,288,5],[6,268,5],[33,309,5],[27,106,5],[27,96,5],[68,294,5],[14,70,5],[15,319,5],[15,165,5],[4,144,5],[4,77,5],[4,165,5],[80,308,5],[49,54,5],[61,320,5],[107,317,5],[26,123,5],[39,73,5],[63,272,5],[59,223,5],[40,70,5],[129,162,5],[142,297,5],[110,230,5],[235,220,5],[293,198,5],[0,77,6],[0,16,6],[0,48,6],[5,71,6],[3,39,6],[3,19,6],[2,112,6],[2,281,6],[2,51,6],[9,79,6],[6,97,6],[17,103,6],[27,211,6],[23,251,6],[86,196,6],[15,266,6],[4,191,6],[43,41,6],[61,274,6],[59,71,6],[78,250,6],[54,110,6],[252,167,6],[175,166,6],[112,123,6],[137,269,6],[117,276,6],[189,185,6],[141,278,6],[216,139,6],[213,222,6],[221,279,6],[58,219,6],[1,84,7],[1,226,7],[1,131,7],[0,60,7],[0,136,7],[0,145,7],[2,237,7],[2,176,7],[32,201,7],[27,52,7],[45,236,7],[19,76,7],[23,183,7],[53,229,7],[113,238,7],[40,234,7],[78,233,7],[46,210,7],[82,150,7],[121,207,7],[121,194,7],[244,163,7],[73,217,7],[190,225,7],[1,83,8],[1,42,8],[1,4,8],[0,205,8],[0,23,8],[0,43,8],[0,83,8],[0,79,8],[0,135,8],[0,6,8],[0,72,8],[3,92,8],[8,119,8],[6,91,8],[33,54,8],[12,72,8],[4,70,8],[26,177,8],[218,102,8],[77,71,8],[1,30,9],[0,54,9],[0,14,9],[0,40,9],[7,209,9],[8,28,9],[8,75,9],[2,187,9],[2,188,9],[9,4,9],[9,62,9],[33,110,9],[23,31,9],[18,195,9],[90,173,9],[63,95,9],[91,155,9],[91,193,9],[144,72,9],[46,212,9],[128,206,9],[96,168,9],[7,197,10],[5,2,10],[3,127,10],[42,164,10],[22,192,10],[154,199,10],[182,157,10],[99,200,10],[169,170,10],[3,143,11],[6,103,11],[12,4,11],[56,78,11],[26,142,11],[0,26,12],[7,156,12],[8,50,12],[14,40,12],[31,174,12],[48,158,12],[129,178,12],[0,4,13],[0,92,13],[3,75,13],[11,40,13],[12,111,13],[15,66,13],[22,113,13],[95,140,13],[1,12,14],[0,44,14],[0,30,14],[0,62,14],[9,26,14],[24,152,14],[4,49,14],[51,161,14],[39,69,14],[63,160,14],[59,132,14],[0,51,15],[0,107,15],[0,134,15],[0,7,15],[0,11,15],[6,22,15],[17,101,15],[35,90,15],[4,28,15],[55,148,15],[41,146,15],[61,151,15],[0,49,16],[15,34,16],[4,66,16],[4,138,16],[1,37,17],[126,133,17],[130,41,17],[0,28,19],[18,116,19],[125,104,19],[120,48,19],[108,115,19],[122,55,19],[1,9,20],[0,18,20],[3,80,20],[2,4,20],[17,43,20],[4,34,20],[53,114,20],[19,36,21],[98,105,21],[31,109,21],[87,76,21],[0,84,22],[11,14,22],[93,35,22],[15,4,22],[36,86,23],[1,100,24],[21,14,24],[18,30,24],[3,50,25],[0,42,26],[2,89,26],[23,94,26],[60,44,26],[19,65,27],[52,64,27],[0,2,28],[2,45,28],[85,68,29],[88,56,29],[6,81,30],[67,27,30],[3,47,31],[21,37,32],[12,74,32],[33,57,35],[0,38,36],[6,17,39],[0,9,49],[24,32,49],[2,20,50],[29,25,66],[11,16,68],[3,8,75],[0,5,76],[13,7,93],[0,10,105],[1,0,175]];
+const plot=$('plot'),canvas=$('net'),ctx=canvas.getContext('2d');
+const links=nodes.map(()=>[]);
+edges.forEach(([a,b,n])=>{links[a].push([b,n]);links[b].push([a,n])});
+const labelPoints=[[0,327,329],[1,192,135],[2,520,184],[3,356,489],[4,603,364],[5,149,405],[6,572,507],[7,383,76]];
+const buttons=new Map();
+let locked=-1,shown=-1;
+const point=nodes.map(([,x,y])=>[360+1.17*(x-360),281+1.13*(y-295)]);
+const mapped=(x,y)=>[360+1.17*(x-360),281+1.13*(y-295)];
+const base=document.createElement('canvas');
+function paint(c,focus){
+ const neighbours=new Set(focus<0?[]:links[focus].map(([id])=>id));
+ function edge(i,j,n,hot){
+  const [x,y]=point[i],[u,v]=point[j];
+  const s=((i*17+j*31)%23-11)*.018;
+  c.beginPath();c.moveTo(x,y);
+  c.quadraticCurveTo((x+u)/2+(v-y)*s,(y+v)/2-(u-x)*s,u,v);
+  c.strokeStyle=hot?'#ff7952':n>1?'#ff592a':'#aab3bd';
+  c.globalAlpha=hot?.93:n>1?Math.min(.83,.37+.045*Math.log2(n)):.27;
+  c.lineWidth=hot?1.6+Math.log(n)*.47:n>1?.63+.36*Math.log(n):.62;
+  c.stroke();
+ }
+ if(focus<0)edges.forEach(e=>edge(...e,false));
+ else links[focus].forEach(([id,n])=>edge(Math.min(id,focus),Math.max(id,focus),n,true));
+ nodes.forEach(([, , ,radius,n],i)=>{
+  if(focus>=0 && focus!==i && !neighbours.has(i))return;
+  const [x,y]=point[i];
+  const orange=n>3||links[i].some(t=>t[1]>1);
+  const r=(focus===i?1.23:1)*(radius<3?radius*.91:radius);
+  if(n>=28||i===focus){
+   c.globalAlpha=1;
+   const gradient=c.createRadialGradient(x,y,r*.35,x,y,r*2.95);
+   gradient.addColorStop(0,'rgba(255,77,25,.53)');gradient.addColorStop(1,'rgba(255,65,10,0)');
+   c.fillStyle=gradient;c.fillRect(x-r*3,y-r*3,6*r,6*r);
+  }
+  c.globalAlpha=focus>=0||orange?1:.56+(i%9)*.05;
+  c.fillStyle=focus===i?'#ffb399':orange?(n>55?'#ff552c':n>13?'#ff7047':'#ff825c'):'#b2bac1';
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+  if(n>70||focus===i){c.lineWidth=1;c.strokeStyle='#ff946a';c.stroke()}
+ });
+ c.globalAlpha=1;
+}
+function draw(id){
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.globalAlpha=id<0?1:.17;ctx.drawImage(base,0,0);ctx.globalAlpha=1;
+ ctx.setTransform(canvas.width/720,0,0,canvas.height/570,0,0);
+ if(id>=0)paint(ctx,id);
+}
+function resize(){
+ const d=Math.min(2.5,window.devicePixelRatio||1);
+ canvas.width=base.width=Math.round(plot.clientWidth*d);canvas.height=base.height=Math.round(plot.clientHeight*d);
+ const c=base.getContext('2d');c.setTransform(base.width/720,0,0,base.height/570,0,0);paint(c,-1);draw(shown);
+}
+function inspect(id){
+ if(id!==shown){shown=id;draw(id)}
+ buttons.forEach((el,i)=>{el.classList.toggle('selected',i===id);el.setAttribute('aria-pressed',String(locked===i))});
+ plot.classList.toggle('inspect',id>=0);
+ $('hint').hidden=id>=0;$('reset').hidden=locked<0;
+ $('mapinfo').textContent='';
+ if(id>=0){
+  const b=document.createElement('b');b.textContent='r/'+nodes[id][0];$('mapinfo').append(b,' · '+fmt(nodes[id][4])+' '+(nodes[id][4]===1?'round':'rounds')+' across '+links[id].length+(links[id].length===1?' pair':' pairs'));
+ }
+}
+function pin(id){locked=locked===id?-1:id;inspect(locked)}
+labelPoints.forEach(([id,x,y])=>{
+ const [l,t]=mapped(x,y);
+ const b=document.createElement('button');b.type='button';b.textContent='r/'+nodes[id][0];b.className='hub'+(id===0?' primary':id===4||id===7?' minor':'');
+ b.style.left=l/7.2+'%';b.style.top=t/5.7+'%';b.setAttribute('aria-pressed','false');
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&locked<0)inspect(id)};
+ b.onfocus=()=>{if(locked<0)inspect(id)};b.onblur=()=>inspect(locked);
+ b.onclick=()=>pin(id);buttons.set(id,b);plot.append(b);
+});
+function nearest(e){
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*720,y=(e.clientY-rect.top)/rect.height*570;
+ let closest=-1,best=Infinity;
+ point.forEach(([u,v],i)=>{
+  const dist=Math.hypot(u-x,v-y)-nodes[i][3];
+  if(dist<best&&dist<(e.pointerType==='touch'?11:4)){closest=i;best=dist}
+ });
+ return closest;
+}
+canvas.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||locked>=0)return;
+ const id=nearest(e);canvas.style.cursor=id<0?'default':'pointer';
+ if(id!==shown)inspect(id);
+};
+canvas.onclick=e=>pin(nearest(e));
+plot.onpointerleave=()=>inspect(locked);
+$('reset').onclick=()=>pin(-1);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!methods.open)pin(-1)});
+resize();window.addEventListener('resize',resize);
+</script>
+</body>
+</html>
