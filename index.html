@@ -129,6 +129,42 @@ details p{padding:0 0 24px;max-width:76ch}
 .recap li{counter-increment:r;position:relative;padding:0 0 18px 46px;color:var(--dim);line-height:1.6;font-size:clamp(1rem,1.22vw,1.14rem)}
 .recap li:before{content:counter(r);position:absolute;left:0;top:-2px;font:400 1.7rem/1 var(--serif);color:var(--accent)}
 .credits{margin-top:34px;font-size:.95rem}
+.top-actions{display:flex;align-items:center;gap:10px}
+.chapters{display:none;position:relative;border:0;margin:0}
+.chapters summary{min-height:40px;padding:0 16px;border-radius:30px;border:1px solid #515356;font-size:.9rem;font-weight:400}
+.chapters summary:after{content:'▾';font:inherit;color:var(--soft)}
+.chapters[open] summary:after{content:'▴'}
+.chapter-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;background:#17181b;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.chapter-menu a{display:block;padding:9px 12px;border-radius:6px;color:var(--dim);font-size:.95rem}
+.chapter-menu a:hover,.chapter-menu a:focus-visible{background:#232428;color:var(--fg)}
+@media(max-width:960px){nav{display:none}.chapters{display:block}}
+@media(max-width:420px){.top .method .btn-label{display:none}.top .method{padding:0 11px}.brand{font-size:.95rem}}
+@media(max-width:540px){.chapters summary{min-height:38px;font-size:.82rem;padding:0 12px}.top-actions{gap:7px}}
+.counts div:first-child b{color:var(--faint)}
+.pairs{width:100%;border-collapse:collapse;margin:22px 0 8px;font-size:1rem}
+.pairs th,.pairs td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right}
+.pairs thead th{font:500 .9rem/1.3 var(--mono);color:var(--soft);vertical-align:bottom}
+.pairs tbody th{text-align:left;font-weight:400;color:var(--dim)}
+.pairs td{font:500 1.05rem/1.2 var(--mono);color:var(--fg);white-space:nowrap}
+.pairs tr.key td{color:var(--accent);font-size:1.25rem}
+#feud-timeline{position:relative;margin:26px 0 6px}
+.tl{display:block;margin-top:10px;overflow:visible}
+.tl-title{fill:var(--fg);font:500 13px var(--mono)}
+.tl-ax{fill:var(--faint);font:12px var(--mono)}
+.tl-grid{stroke:var(--line);stroke-width:1}
+.tl-thrline{stroke:var(--dim);stroke-width:1.5;stroke-dasharray:5 4}
+.tl-band{fill:rgba(255,96,59,.08)}
+.tl-note{fill:var(--soft);font:12px var(--mono)}
+.tl-on{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+.tl-off{fill:none;stroke:var(--cool);stroke-width:1.6;opacity:.85}
+.tl-legend{gap:18px;flex-wrap:wrap;font-size:.88rem;color:var(--dim)}
+.tl-legend span{display:inline-flex;align-items:center;gap:7px}
+.tl-dot{width:10px;height:10px;border-radius:50%;border:1.6px solid var(--cool);display:inline-block}
+.tl-dot.on{background:var(--accent);border-color:var(--accent)}
+.tl-thr{width:22px;border-top:1.5px dashed var(--dim);display:inline-block}
+.tl-tip{position:absolute;z-index:3;pointer-events:none;background:#1b1c1f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.45;color:var(--dim);width:max-content;max-width:200px}
+.tl-tip b{color:var(--fg);font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #close .recap{text-align:left;margin:22px auto 8px}
 #close .takeaway{border-left:0;padding-left:0;max-width:34ch;margin-inline:auto}
 @media(max-width:820px){.cast-grid{grid-template-columns:1fr}}
@@ -207,6 +243,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
  .allot{padding:23px 19px}.allot h3{font-size:1.7rem}.legend{font-size:.82rem}.foot{gap:8px}.foot>span{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:540px){.pairs{font-size:.9rem}.pairs th,.pairs td{padding:9px 6px}.pairs thead th{font-size:.74rem}.pairs td{font-size:.95rem}.pairs tr.key td{font-size:.9rem}.pairs tbody th{font-size:.88rem;padding-left:0}.pairs td{padding:9px 4px}}
 </style>
 </head>
 <body>
@@ -224,10 +261,17 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <a href="#prediction">Prediction</a>
    <a href="#blind">Blind spots</a>
   </nav>
-  <button class="method" data-method aria-haspopup="dialog">
+  <div class="top-actions">
+  <details class="chapters"><summary>Chapters</summary>
+   <div class="chapter-menu" role="list">
+    <a role="listitem" href="#define">Question</a><a role="listitem" href="#sign">Sentiment</a><a role="listitem" href="#history">History</a><a role="listitem" href="#explain">Comparisons</a><a role="listitem" href="#prediction">Prediction</a><a role="listitem" href="#blind">Blind spots</a><a role="listitem" href="#close">Conclusion</a>
+   </div>
+  </details>
+  <button class="method" data-method aria-haspopup="dialog" aria-label="Methods">
    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"><path d="M12 6C9 4 6 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/></svg>
-   Methods
+   <span class="btn-label">Methods</span>
   </button>
+  </div>
  </div>
 </header>
 <main>
@@ -239,7 +283,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <p>Between 2014 and 2017, subreddits linked to one another hundreds of thousands of times. About one link in a hundred was followed, within 30 days, by a negative link in the other direction. Can we tell which ones in advance?</p>
    <div class="intro-actions">
     <a class="read" href="#define">Explore the story</a>
-    <span class="time"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>6 min read</span>
+    <span class="time"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>9 min read</span>
    </div>
   </div>
   <figure class="map" aria-label="Network of 850 subreddits in the largest connected group before the test period. Lines join pairs with a negative reverse link. Orange lines show repeated outcomes. Larger dots mark subreddits involved in more outcomes.">
@@ -265,8 +309,8 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <h2 id="define-title">What counts as a <em>negative reverse link?</em></h2>
    <p class="takeaway">An original hyperlink from A to B is a positive case if B links back to A negatively within 30 days.</p>
    <p>We look at every hyperlink from B to A in the 30 days after the original. One negative label is enough, even when the first reverse link was non-negative. In our test period, this happened to just over one in a hundred hyperlinks: <strong>1,741 of 163,289</strong>.</p>
-   <p>The direction reverses between subreddits, not posts. Suppose A links to B on three consecutive days and B links negatively to A the following day. All three original hyperlinks become positive cases, although B sent one negative hyperlink. We return to this distinction at the end.</p>
-   <p>A positive case needs two things: B has to link back, and at least one of those links has to be negative. We separate the two steps and test how well past exchanges can identify the hyperlinks at risk.</p>
+   <p>The direction reverses between subreddits, not posts. Suppose A links to B on three consecutive days and B links negatively to A the following day. All three original hyperlinks become positive cases, although B sent one negative hyperlink. Timing and direction alone do not tell us whether the author saw the original post or intended to respond to it. We return to this distinction at the end.</p>
+   <p>A positive case needs two things. B has to link back at least once, which we call a <strong>response</strong>, and at least one of those links has to be negative. We separate the two steps and test how well past exchanges can identify the hyperlinks at risk.</p>
   </div>
   <figure>
    <div class="caption">Three original hyperlinks, one negative reverse link</div>
@@ -303,10 +347,9 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
   <div>
    <div class="eyebrow">The original hyperlink</div>
    <h2 id="sign-title">What if A links to B <em>negatively?</em></h2>
-   <p class="takeaway">A negative original hyperlink makes a response less likely, but a response more likely to be negative.</p>
+   <p class="takeaway">B links back less often when A links negatively. When B does link back, at least one of its links is more likely to be negative.</p>
    <p>Where would we look for that one in a hundred? The sentiment of A’s original hyperlink is a natural place to start.</p>
-   <p>The outcome combines two questions. Does B link back at all? If it does, is at least one of those links negative? A negative original hyperlink moves the two answers in opposite directions.</p>
-   <p>In training, the negative reverse-link rate is <strong>1.47%</strong> after a negative original hyperlink and <strong>0.89%</strong> after a non-negative one. The two patterns partly cancel each other out, so sentiment alone tells us little about where to look.</p>
+   <p>Its two steps point in opposite directions. In training, the overall negative reverse-link rate is <strong>1.47%</strong> after a negative original hyperlink and <strong>0.89%</strong> after a non-negative one. The two patterns partly cancel out, so sentiment alone tells us little about where to look.</p>
    <div class="toggle" id="toneMode" role="group" aria-label="Compare original sentiment"><button aria-pressed="true">Any response</button><button aria-pressed="false">Negative given a response</button></div>
   </div>
   <figure><div class="caption" id="tone-label"></div><div id="tone-bars" class="chart"></div>
@@ -324,7 +367,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <div class="eyebrow">A shared history</div>
    <h2 id="history-title">What was there <em>before the link?</em></h2>
    <p class="takeaway">The strongest clue is what B has already sent to A.</p>
-   <p>The sentiment of the original hyperlink says little on its own. Imagine two pairs that have not linked to each other in the past month. One has exchanged hyperlinks before. The other has never been in contact. In training, the negative reverse-link rate is <strong>0.44%</strong> for the first and <strong>0.12%</strong> for the second.</p>
+   <p>Imagine two pairs that have not linked to each other in the past month. One has exchanged hyperlinks before. The other has never been in contact. In training, the negative reverse-link rate is <strong>0.44%</strong> for the first and <strong>0.12%</strong> for the second.</p>
    <p>The direction of earlier exchanges matters most. When B had sent no negative hyperlink to A in the past month, the rate is 0.71%. After one, it rises to <strong>19.37%</strong>. After two, it reaches 44.70%. These groups are small: only 195 training hyperlinks follow three or more.</p>
    <p>Suppose A links to B and B links back negatively within 30 days. We call this a <strong>round</strong>. Once those 30 days have passed, the round can help predict what happens the next time A links to B. On validation, just <strong>4.55%</strong> of hyperlinks followed an earlier round in the same direction. They accounted for <strong>44.01%</strong> of the positive cases.</p>
    <p>Our two pairs sit at opposite ends. When the validation period began, <em>drama</em> and <em>subredditdrama</em> had completed 46 earlier rounds in one direction and 67 in the other. Between <em>bitcoin</em> and <em>btc</em> there was one, from <em>bitcoin</em> to <em>btc</em>.</p>
@@ -336,21 +379,21 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <figcaption class="note"><span id="history-note"></span><br>Each rate uses all original hyperlinks in that group. <span id="round-scale"></span></figcaption>
   </figure>
  </div>
- <details><summary>Do shared neighbours help?</summary>
+ <details><summary>Does the wider network help?</summary>
+  <p>A third subreddit can connect the two, with B linking to C and C linking to A. Weighted by inverse PageRank, the count of such paths gives the strongest individual ranking among the network features (PR-AUC 0.1426). Yet much of it repeats the pair’s history. In the quarter with the highest path scores, B had already linked negatively to A in <strong>29.62%</strong> of cases, against 1.31% in the lowest. Adding this count lowers the full ensemble’s test PR-AUC from 0.2961 to 0.2916.</p>
   <p>When B had sent no link to A in the preceding month, the negative reverse-link rate was <strong>0.74%</strong> within a network neighbourhood and <strong>0.29%</strong> across neighbourhoods. When B had recently linked to A, the comparison reversed (7.72% and 9.90%).</p>
-  <p>We also grouped subreddits by how they link. The rates varied by group. Yet adding B’s role, a shared neighbourhood, links involving other partners or earlier rounds separately to a 19-feature logistic regression gave no improvement in validation PR-AUC. These differences were small, and we have no independent test estimates for them. <span class="mini">C.2.5 · C.4.2 · D.1.9</span></p>
+  <p>We also grouped subreddits by how they link. The rates varied by group. Yet adding B’s role, a shared neighbourhood, links involving other partners or earlier rounds separately to a 19-feature logistic regression gave no improvement in validation PR-AUC. These differences were small, and we have no independent test estimates for them. <span class="mini">C.2.1 · C.2.5 · C.4.2 · D.1.6 · D.1.9</span></p>
  </details>
 </section>
 <section class="chapter wrap" id="explain" aria-labelledby="explain-title">
  <div class="split">
   <div>
-   <div class="eyebrow">Comparable histories</div>
-   <h2 id="explain-title">Does the gap hold among <em>similar histories?</em></h2>
-   <p class="takeaway">The pattern survives in narrower samples. It describes what tends to follow, not what causes it.</p>
-   <p>Pairs with many earlier exchanges may differ from other pairs in many ways. A few very active subreddits could also account for most of the difference. We therefore repeat the comparisons in narrower samples.</p>
-   <p>Without a recent reverse link, a negative original hyperlink is followed by a negative reverse link <strong>1.46 times</strong> as often as a non-negative one (95% target interval 1.05 to 2.04). With a recent reverse link, the ratio is 2.87 (2.29 to 3.45).</p>
-   <p>On validation, the rate after an earlier round is <strong>16.47 times</strong> the rate without one (12.07 to 21.75). The ratio stays between 14.70 and 20.57 when we shorten the follow-up, drop eight subreddits that stood out in the pair counts and roles, such as <em>drama</em> and <em>the_donald</em>, or keep only non-overlapping windows.</p>
-   <p>These comparisons describe the order of events and the risk that follows. They cannot tell us which post, if any, prompted a reverse link.</p>
+   <div class="eyebrow">Testing the pattern</div>
+   <h2 id="explain-title">Could a few active communities <em>explain the pattern?</em></h2>
+   <p class="takeaway">The pattern holds in narrower samples. It describes what tends to follow, not its cause.</p>
+   <p>A few very active subreddits could account for most of the difference. One post can also fall in the windows of several original hyperlinks. We therefore repeat the comparisons in narrower samples.</p>
+   <p>On validation, the rate after an earlier round is <strong>16.47 times</strong> the rate without one (95% target interval 12.07 to 21.75). The ratio stays between 14.70 and 20.57 when we drop eight subreddits that stood out in the pair counts and roles, such as <em>drama</em> and <em>the_donald</em>, shorten the follow-up or keep only non-overlapping windows.</p>
+   <p>The sign of the original hyperlink also matters among similar histories. Without a recent reverse link, the rate is 1.46 times as high after a negative original hyperlink as after a non-negative one (1.05 to 2.04). With a recent reverse link, the ratio is 2.87 (2.29 to 3.45).</p>
   </div>
   <figure>
    <div class="caption">Rate after an earlier round ÷ rate without one</div>
@@ -366,41 +409,50 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 <section class="chapter wrap" id="prediction" aria-labelledby="pred-title">
  <div class="eyebrow">Prediction</div>
  <h2 id="pred-title">How often will B <em>link back?</em></h2>
- <p class="takeaway">Predicting how often B links back finds more cases than predicting the outcome directly.</p>
+ <p class="takeaway">For all three classifiers, estimating the number of reverse links gives the best test ranking of negative reverse links.</p>
  <div class="pred-grid">
   <div>
    <p>We first fit a logistic regression that sees only the original hyperlink: its sentiment, location and 86 text properties. It reaches a test PR-AUC of 0.0181. Adding the compact history and a path count raises it to <strong>0.2506</strong>.</p>
-   <p>A negative original hyperlink makes a response less likely, but a response that does occur is more likely to include a negative link. Can we use this distinction to predict a negative reverse link?</p>
-   <p>We compare a direct prediction with a two-stage approach. In the latter, we multiply the chance that B links back by the chance of a negative link given that B links back.</p>
+   <p>Can the two steps from the sentiment chapter help us predict a negative reverse link?</p>
+   <p>We compare a direct prediction with a two-stage approach. In the latter, we multiply the chance of a response by the chance of a negative link given a response. The two questions draw on different evidence: only 14 of the 40 leading features appear in both rankings.</p>
    <p>One reverse link gives B one opportunity to link negatively. Ten give it ten. We therefore estimate the probabilities of <strong>zero, one, two or at least three</strong> reverse links. We weight the risk of a negative link in each group by its predicted probability.</p>
+   <p>The choice of classifier matters most for direct prediction. There, the CNN reaches a test PR-AUC of <strong>0.2795</strong> and gradient boosting 0.2530. Once both estimate the number of reverse links, their scores are almost equal (0.2878 and 0.2868).</p>
   </div>
   <figure>
    <div class="toolbar"><span class="caption">Test PR-AUC</span>
    <div class="toggle" id="modelMode" role="group" aria-label="Compare prediction methods"><button aria-pressed="true">Boosting</button><button aria-pressed="false">CNN</button><button aria-pressed="false">Forest</button></div></div>
    <div id="model-bars" class="chart"></div>
    <p id="compare-caption" aria-live="polite"></p>
-   <figcaption class="note">Test · Same 80 features · D.1.3<br>Higher PR-AUC means a better ranking. The scale runs from 0 to 0.30.</figcaption>
+   <figcaption class="note">Test · Same 80 features · D.1.2–D.1.3 · E<br>Higher PR-AUC means a better ranking. The scale runs from 0 to 0.30.</figcaption>
    <details class="mini-details"><summary>How do we score a ranking?</summary><p>We sort the test hyperlinks from the highest predicted risk to the lowest and walk down the list. <strong>Precision</strong> is the share of hyperlinks so far that are positive cases. <strong>Recall</strong> is the share of all positive cases found so far. PR-AUC is the area under the curve these two trace. A random order scores about 0.01, the share of positive cases, and a perfect one scores 1.</p></details>
   </figure>
  </div>
  <div class="allot">
   <div>
    <h3>Suppose we could read only <em>1% of the links.</em></h3>
-   <p>We take the top 1,633 test hyperlinks from each ranking. The first uses just the number of negative links from B to A, halving their weight every 90 days. The second combines models selected on validation. A random sample of 1,633 test hyperlinks would contain about 17 cases.</p>
+   <p>We take the top 1,633 test hyperlinks from each ranking. The first uses just the number of negative links from B to A, halving their weight every 90 days. The second combines models selected on validation. A random sample of the same size would contain about 17. The simple count already finds most of what the ensemble finds.</p>
   </div>
   <div>
    <div class="mini">Cases found out of 1,741</div>
-   <div class="counts"><div><b>559</b><span>Weighted count</span></div><div><b>595</b><span>Selected ensemble</span></div></div>
+   <div class="counts"><div><b>≈17</b><span>Random sample</span></div><div><b>559</b><span>Weighted count</span></div><div><b>595</b><span>Selected ensemble</span></div></div>
    <div class="note">36 more cases at the same review budget · D.1.7</div>
   </div>
  </div>
  <div class="cast">
   <h3>Back to our two pairs</h3>
-  <div class="cast-grid">
-   <article><b>r/drama ↔ r/subredditdrama</b><span class="big">72 of 72</span><p>validation hyperlinks flagged at the threshold chosen on validation. 62 of them became rounds. With dozens of earlier rounds, the model has plenty to go on.</p></article>
-   <article><b>r/bitcoin ↔ r/btc</b><span class="big">15 of 33</span><p>rounds found. In March 2016, every original hyperlink between the two became a round, yet the scores stayed below the threshold until April. A completed outcome enters the history only after its 30-day window has closed.</p></article>
-  </div>
-  <p class="note">Validation · D.1.10</p>
+  <p>Both pairs produced many rounds during validation. At the threshold chosen on validation, the model found every round between <em>drama</em> and <em>subredditdrama</em>, which already had dozens of earlier rounds. Between <em>bitcoin</em> and <em>btc</em>, it found fewer than half.</p>
+  <table class="pairs">
+   <thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col">r/drama ↔<br>r/subredditdrama</th><th scope="col">r/bitcoin ↔<br>r/btc</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Original hyperlinks</th><td>72</td><td>61</td></tr>
+    <tr><th scope="row">Became rounds</th><td>62</td><td>33</td></tr>
+    <tr><th scope="row">Flagged by the model</th><td>72</td><td>25</td></tr>
+    <tr class="key"><th scope="row">Rounds found</th><td>62 of 62</td><td>15 of 33</td></tr>
+   </tbody>
+  </table>
+  <div id="feud-timeline"></div>
+  <p>In March 2016, every original hyperlink between <em>bitcoin</em> and <em>btc</em> became a round, yet the scores stayed below the threshold until April. Recent links enter the history immediately, while a completed outcome enters only after its 30-day window has closed. The scores alone cannot tell us which features account for the change.</p>
+  <p class="note">Each dot is one validation hyperlink between the pair. The two panels use different vertical scales. Validation · D.1.10</p>
  </div>
  <details><summary>What if we choose a probability threshold instead?</summary>
   <p>We chose the threshold that maximised F1 on validation. At <strong>0.1748</strong>, the ensemble flagged 1,740 test hyperlinks and found 613 of the 1,741 cases. Precision was 35.23% and recall was 35.21%. This allows more reviews than the fixed 1% budget above.</p>
@@ -412,7 +464,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
   <div>
    <div class="eyebrow">Blind spots</div>
    <h2 id="blind-title">71 misses.<br><em>One post.</em></h2>
-   <p class="takeaway">Between <em>bitcoin</em> and <em>btc</em>, the model was waiting for history. Around <em>r/nfl</em>, it missed something else.</p>
+   <p class="takeaway">Between <em>bitcoin</em> and <em>btc</em>, the first rounds came before the first warnings. Around <em>r/nfl</em>, the model missed something else.</p>
    <p>At the threshold chosen on validation, the ensemble missed all 71 positive validation cases with <strong>r/nfl</strong> as the target. These pairs had already exchanged between 38 and 96 links. None had completed an earlier round in the same direction.</p>
    <p>On 25 May 2016, a single post in r/nfl linked to 28 subreddits. In the preceding 30 days, 27 of them had linked to r/nfl. All 71 missed hyperlinks matched that one later post.</p>
    <p>Our model scores original hyperlinks. Several can share the same outcome. Across the test period, the 1,741 positive cases correspond to 1,091 distinct negative reverse links in 1,077 posts. <span class="mini">D.3.3</span></p>
@@ -431,14 +483,14 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 </section>
 <section class="wrap chapter" id="close" aria-labelledby="end-title">
  <h2 id="end-title">Where is the model <em>weaker?</em></h2>
- <p class="takeaway">Without a shared history, there is little to rank by.</p>
+ <p class="takeaway">At first contact, there is little to rank by.</p>
  <p>At first contact, we have little to go on. Only 80 of the 52,324 first contacts in the test period received a negative reverse link. The selected ensemble reaches a PR-AUC of 0.0161 on this group.</p>
  <p>A held-out subreddit is a different case. We removed every training hyperlink involving a group of targets but kept their public histories. Pooled over five such groups, the full ensemble reaches a test PR-AUC of <strong>0.2873</strong>, compared with 0.2961 when training could include those targets. Excluding a group also reduces the training sample, so we cannot attribute the entire gap to unfamiliar targets. <span class="mini">D.2.1–D.2.2</span></p>
  <h3>What the evidence supports</h3>
  <ol class="recap">
   <li><strong>History comes first.</strong> The negative hyperlinks B has already sent to A give the strongest signal. On validation, the 4.55% of hyperlinks that follow an earlier round account for 44.01% of the positive cases, and the pattern holds in narrower samples.</li>
-  <li><strong>Count the responses, then judge them.</strong> Estimating how many times B links back raises the test PR-AUC of gradient boosting from 0.2530 to 0.2868. With a budget of 1% of test hyperlinks, the selected ensemble finds 595 cases, 36 more than a single weighted count.</li>
-  <li><strong>Words and wider networks add little.</strong> Text properties rank poorly on their own. Adding neighbourhoods or roles to a simpler model gives no improvement on validation.</li>
+  <li><strong>How often B links back matters.</strong> Estimating how many times B links back raises the test PR-AUC of gradient boosting from 0.2530 to 0.2868, level with the CNN. With a budget of 1% of test hyperlinks, the selected ensemble finds 595 cases, 36 more than a single weighted count.</li>
+  <li><strong>A strong feature on its own may repeat the history.</strong> The PageRank-weighted path count is the strongest network feature on its own, yet adding it lowers the full ensemble’s score. Text properties rank poorly on their own, and adding neighbourhoods or roles to a simpler model gives no improvement on validation.</li>
  </ol>
  <p>The gain applies to pairs with some trace in the hyperlink network. First contacts need different evidence and have too few positive cases here for a precise ranking. These are associations in one historical dataset, and the test period was examined in earlier experiments. Which post, if any, prompted a negative reverse link remains an open question. <span class="mini">E</span></p>
  <p class="credits">Thank you for reading. The methods, every number on this page and the code behind them are in the results notebook.</p>
@@ -475,6 +527,7 @@ methods.addEventListener('click',e=>{if(e.target===methods){
  const r=methods.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) methods.close();
 }});
+document.querySelectorAll('.chapter-menu a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
 const nav=[...document.querySelectorAll('nav a')];
 function activeSection(){
  const current=nav.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=125).pop();
@@ -510,8 +563,8 @@ const historyNotes=['Training · 405,462 original hyperlinks · C.1.3','Training
 controls('roundMode',i=>{
  roundBars(i);$('round-scale').textContent='Scale from 0 to '+roundScale[i]+'%.';$('history-note').textContent=historyNotes[i];
 },'history-caption',[
- 'Without contact in the past month, older exchanges still raise the rate from 0.12% to 0.44%.',
- 'One negative hyperlink from B to A in the past month raises the rate from 0.71% to 19.37%.',
+ 'Without contact in the past month, the rate is 0.44% after older exchanges and 0.12% at first contact.',
+ 'After one negative hyperlink from B to A in the past month, the rate is 19.37%, against 0.71% after none.',
  'After just one earlier round, the rate rises from 0.73% to 9.15%.']);
 // D.3.2 and D.3.3. Rate ratios after an earlier completed round in the same direction.
 bars('ratio-bars',['All validation hyperlinks','7-day follow-up','14-day follow-up','Single-destination posts','Spaced windows, by direction','Spaced windows, both directions','Without eight subreddits','Training'],[[16.47,15.73,16.06,18.28,20.57,19.38,14.70,22.54]],25,v=>v.toFixed(2)+'×')(0);
@@ -661,6 +714,49 @@ plot.onpointerleave=()=>inspect(locked);
 $('reset').onclick=()=>pin(-1);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!methods.open)pin(-1)});
 resize();window.addEventListener('resize',resize);
+// Validation timeline for the two recurring pairs (D.1.10)
+(function(){
+ const D={"threshold":0.1748,"rows":[{"pair":"drama ↔ subredditdrama","t":"2016-03-05 09:39","dir":"fwd","p":0.5779,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-07 09:14","dir":"fwd","p":0.5922,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-08 16:50","dir":"fwd","p":0.5993,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-09 19:41","dir":"fwd","p":0.6147,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-22 07:31","dir":"fwd","p":0.4738,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-27 20:39","dir":"rev","p":0.6677,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-28 13:53","dir":"fwd","p":0.531,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-03-31 10:43","dir":"fwd","p":0.5347,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-01 15:04","dir":"fwd","p":0.5205,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-04 15:15","dir":"rev","p":0.7444,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-08 05:56","dir":"fwd","p":0.5706,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-11 15:10","dir":"fwd","p":0.5919,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-13 04:35","dir":"rev","p":0.706,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-18 17:24","dir":"rev","p":0.6828,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-24 15:38","dir":"rev","p":0.6771,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-26 03:08","dir":"fwd","p":0.639,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-29 08:44","dir":"fwd","p":0.6152,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-04-29 10:40","dir":"rev","p":0.6671,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-01 06:33","dir":"fwd","p":0.6327,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-02 16:26","dir":"fwd","p":0.6391,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-03 01:42","dir":"rev","p":0.6692,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-04 09:02","dir":"fwd","p":0.6717,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-06 08:32","dir":"fwd","p":0.6359,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-07 14:39","dir":"fwd","p":0.6537,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-10 17:55","dir":"rev","p":0.7482,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-12 12:13","dir":"fwd","p":0.6416,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-13 19:41","dir":"fwd","p":0.6346,"round":0,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-16 18:58","dir":"rev","p":0.7208,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-16 20:55","dir":"fwd","p":0.6313,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-19 09:21","dir":"rev","p":0.729,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-20 19:22","dir":"fwd","p":0.6084,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-23 00:13","dir":"fwd","p":0.5982,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-24 00:06","dir":"fwd","p":0.6212,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-25 13:09","dir":"fwd","p":0.6107,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-28 19:44","dir":"fwd","p":0.5902,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-30 06:24","dir":"fwd","p":0.6295,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-05-30 17:00","dir":"rev","p":0.7072,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-01 21:44","dir":"fwd","p":0.6251,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-03 13:20","dir":"rev","p":0.6786,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-05 09:08","dir":"fwd","p":0.6345,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-08 11:00","dir":"fwd","p":0.6297,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-09 09:36","dir":"rev","p":0.6522,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-12 01:00","dir":"fwd","p":0.6263,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-14 10:47","dir":"fwd","p":0.6254,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-15 05:16","dir":"rev","p":0.7044,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-16 14:34","dir":"rev","p":0.7204,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-16 17:11","dir":"fwd","p":0.6611,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-18 07:43","dir":"fwd","p":0.6803,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-19 22:28","dir":"rev","p":0.7497,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-20 02:14","dir":"fwd","p":0.6758,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-24 19:01","dir":"fwd","p":0.6964,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-06-26 09:52","dir":"fwd","p":0.6842,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-02 06:44","dir":"fwd","p":0.6961,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-04 20:53","dir":"fwd","p":0.6703,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-08 19:05","dir":"rev","p":0.7073,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-11 11:41","dir":"fwd","p":0.7173,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-11 12:46","dir":"rev","p":0.7121,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-15 10:18","dir":"fwd","p":0.6764,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-20 12:54","dir":"fwd","p":0.6028,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-22 12:49","dir":"fwd","p":0.6303,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-26 11:05","dir":"fwd","p":0.6069,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-27 15:27","dir":"fwd","p":0.5884,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-28 12:06","dir":"rev","p":0.7125,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-29 06:17","dir":"fwd","p":0.6386,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-07-31 09:20","dir":"rev","p":0.7168,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-03 15:53","dir":"rev","p":0.7114,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-09 06:47","dir":"fwd","p":0.6129,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-12 19:22","dir":"rev","p":0.64,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-15 14:39","dir":"fwd","p":0.6423,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-16 08:49","dir":"rev","p":0.677,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-18 13:17","dir":"fwd","p":0.694,"round":1,"flag":1},{"pair":"drama ↔ subredditdrama","t":"2016-08-22 07:35","dir":"rev","p":0.6359,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-03-03 19:49","dir":"fwd","p":0.035,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-11 21:50","dir":"rev","p":0.0911,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-16 14:39","dir":"rev","p":0.0822,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-20 16:02","dir":"rev","p":0.0928,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-26 03:17","dir":"rev","p":0.0919,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-26 10:58","dir":"fwd","p":0.1023,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-27 19:48","dir":"rev","p":0.1012,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-30 03:18","dir":"rev","p":0.0932,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-03-30 06:26","dir":"fwd","p":0.1113,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-04-01 14:22","dir":"fwd","p":0.112,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-04-04 03:21","dir":"fwd","p":0.1163,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-04-08 11:49","dir":"rev","p":0.1956,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-10 16:46","dir":"rev","p":0.1892,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-17 02:39","dir":"rev","p":0.194,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-19 12:03","dir":"rev","p":0.1881,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-22 07:21","dir":"fwd","p":0.1876,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-23 16:34","dir":"rev","p":0.1895,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-27 11:46","dir":"fwd","p":0.1656,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-04-29 01:26","dir":"fwd","p":0.1844,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-04-29 08:16","dir":"rev","p":0.1609,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-05-07 22:55","dir":"fwd","p":0.155,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-05-10 07:13","dir":"rev","p":0.2237,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-05-12 02:20","dir":"rev","p":0.2237,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-05-15 07:27","dir":"rev","p":0.2172,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-05-20 21:56","dir":"fwd","p":0.1756,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-05-22 16:50","dir":"fwd","p":0.1799,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-05-27 21:20","dir":"fwd","p":0.1596,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-05 14:01","dir":"rev","p":0.1794,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-06-07 14:13","dir":"fwd","p":0.1907,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-06-12 16:43","dir":"rev","p":0.186,"round":0,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-06-13 10:52","dir":"fwd","p":0.1679,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-18 14:46","dir":"fwd","p":0.1384,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-22 18:53","dir":"rev","p":0.1667,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-24 15:54","dir":"rev","p":0.1568,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-26 08:15","dir":"fwd","p":0.1467,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-06-28 11:26","dir":"fwd","p":0.1364,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-04 15:30","dir":"fwd","p":0.1313,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-05 00:23","dir":"rev","p":0.1176,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-06 03:17","dir":"rev","p":0.1204,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-09 01:05","dir":"rev","p":0.1158,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-09 06:01","dir":"fwd","p":0.1261,"round":1,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-10 10:08","dir":"rev","p":0.1148,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-13 11:20","dir":"rev","p":0.1357,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-14 20:49","dir":"rev","p":0.125,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-15 12:25","dir":"fwd","p":0.1988,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-07-17 12:03","dir":"rev","p":0.1143,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-20 17:42","dir":"fwd","p":0.2441,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-07-26 10:57","dir":"rev","p":0.1453,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-07-27 15:26","dir":"fwd","p":0.2424,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-07-28 21:18","dir":"fwd","p":0.2396,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-07-31 19:23","dir":"fwd","p":0.2829,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-02 10:01","dir":"fwd","p":0.2251,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-03 13:33","dir":"fwd","p":0.2169,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-10 05:03","dir":"rev","p":0.1266,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-08-11 10:23","dir":"fwd","p":0.2161,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-11 12:16","dir":"rev","p":0.1074,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-08-13 22:48","dir":"rev","p":0.1105,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-08-16 00:09","dir":"rev","p":0.129,"round":0,"flag":0},{"pair":"bitcoin ↔ btc","t":"2016-08-17 08:30","dir":"fwd","p":0.3266,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-19 23:37","dir":"fwd","p":0.319,"round":1,"flag":1},{"pair":"bitcoin ↔ btc","t":"2016-08-22 11:53","dir":"rev","p":0.1192,"round":0,"flag":0}]};
+ const box=document.getElementById('feud-timeline'); if(!box||!D) return;
+ const pairs=[['drama ↔ subredditdrama','r/drama ↔ r/subredditdrama'],['bitcoin ↔ btc','r/bitcoin ↔ r/btc']];
+ const rows=D.rows.map(r=>({...r,d:new Date(r.t.replace(' ','T'))}));
+ const t0=Math.min(...rows.map(r=>r.d)), t1=Math.max(...rows.map(r=>r.d));
+ const lo=new Date(new Date(t0).getFullYear(),new Date(t0).getMonth(),1), hi=new Date(new Date(t1).getFullYear(),new Date(t1).getMonth()+1,1);
+ const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const tip=document.createElement('div'); tip.className='tl-tip'; tip.hidden=true; box.appendChild(tip);
+ box.insertAdjacentHTML('afterbegin','<div class="legend tl-legend"><span><i class="tl-dot on"></i>Became a round</span><span><i class="tl-dot"></i>Did not</span><span><i class="tl-thr"></i>Threshold '+D.threshold.toFixed(4)+'</span></div>');
+ function draw(){
+  box.querySelectorAll('svg').forEach(s=>s.remove());
+  const W=Math.max(300,box.clientWidth), H=W<560?180:210, m={l:44,r:10,t:34,b:26};
+  const x=d=>m.l+(d-lo)/(hi-lo)*(W-m.l-m.r);
+  pairs.forEach(([key,title])=>{
+   const pr=rows.filter(r=>r.pair===key);
+   const ymax=Math.ceil(Math.max(...pr.map(r=>r.p))*5)/5, step=ymax>0.6?0.25:0.1, y=p=>m.t+(1-p/ymax)*(H-m.t-m.b);
+   let s=`<svg class="tl" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}: predicted probability of each validation hyperlink over time; ${pr.filter(r=>r.round).length} of ${pr.length} became rounds">`;
+   s+=`<text x="${m.l}" y="12" class="tl-title">${title}</text>`;
+   for(let v=0;v<=ymax+1e-9;v+=step){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" class="tl-grid"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" class="tl-ax">${v.toFixed(2)}</text>`;}
+   for(let d=new Date(lo);d<=hi;d.setMonth(d.getMonth()+1)){const X=x(d); if(W<560&&d.getMonth()%2) continue; s+=`<text x="${X}" y="${H-8}" text-anchor="middle" class="tl-ax">${mon[d.getMonth()]}${d.getMonth()===0?' '+d.getFullYear():''}</text>`;}
+   const mar=new Date(2016,2,1), may=new Date(2016,4,1);
+   if(key==='bitcoin ↔ btc'&&mar>=lo&&may<=hi) s+=`<rect x="${x(mar)}" y="${m.t}" width="${x(may)-x(mar)}" height="${H-m.t-m.b}" class="tl-band"/><text x="${x(mar)+5}" y="${m.t-6}" class="tl-note">March–April 2016</text>`;
+   s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(D.threshold)}" y2="${y(D.threshold)}" class="tl-thrline"/>`;
+   pr.sort((a,b)=>a.round-b.round).forEach((r,i)=>{s+=`<circle cx="${x(r.d)}" cy="${y(r.p)}" r="4.5" class="${r.round?'tl-on':'tl-off'}" data-i="${rows.indexOf(r)}"/>`;});
+   s+='</svg>'; box.insertAdjacentHTML('beforeend',s);
+  });
+ }
+ draw(); let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150)});
+ box.addEventListener('pointermove',e=>{
+  const svg=e.target.closest('svg'); if(!svg){tip.hidden=true;return}
+  const b=svg.getBoundingClientRect(), sc=b.width/svg.viewBox.baseVal.width, px=(e.clientX-b.left)/sc, py=(e.clientY-b.top)/sc;
+  let best=null,bd=14/sc;
+  svg.querySelectorAll('circle').forEach(c=>{const d=Math.hypot(c.cx.baseVal.value-px,c.cy.baseVal.value-py); if(d<bd){bd=d;best=c}});
+  if(!best){tip.hidden=true;return}
+  const r=rows[+best.dataset.i], [a,bb]=r.pair.split(' ↔ ');
+  tip.innerHTML=`<b>${r.d.getDate()} ${mon[r.d.getMonth()]} ${r.d.getFullYear()}</b><br>r/${r.dir==='fwd'?a:bb} → r/${r.dir==='fwd'?bb:a}<br>Predicted probability ${r.p.toFixed(3)}<br>${r.round?'Became a round':'No round'} · ${r.flag?'flagged':'not flagged'}`;
+  tip.hidden=false; const hb=box.getBoundingClientRect();
+  tip.style.left=Math.min(e.clientX-hb.left+12,hb.width-190)+'px'; tip.style.top=(e.clientY-hb.top+12)+'px';
+ });
+ box.addEventListener('pointerleave',()=>tip.hidden=true);
+})();
 </script>
 </body>
 </html>
