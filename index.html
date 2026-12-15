@@ -281,6 +281,44 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 .refkey i.b{width:16px;height:11px;background:rgba(146,185,200,.14);border:1px solid rgba(146,185,200,.45);border-width:0 1px}
 .tl-ytitle{fill:var(--faint);font:11px var(--mono)}
 #budget-chart .ttl{fill:var(--faint);font:12px var(--mono)}
+
+/* Share of hyperlinks vs share of cases */
+.share-row{margin-top:18px}
+.share-row:first-child{margin-top:4px}
+.share-row .lbl{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;color:#cccdd0}
+.share-row .lbl b{font:500 1rem/1.2 var(--mono);color:var(--fg)}
+.share-bar{display:flex;height:30px;margin-top:8px;gap:2px}
+.share-bar button{height:100%;border-radius:2px;transition:width .7s ease,opacity .15s;width:0}
+.share-bar .in{background:var(--accent)}
+.share-bar .out{background:#3a3c40}
+#share-read{min-height:3.2em;margin-top:16px;font-size:1rem;color:var(--dim)}
+/* Information ladder */
+.ladder-steps .barrow{grid-template-columns:170px 1fr 70px;opacity:.28;transition:opacity .35s}
+.ladder-steps .barrow.on{opacity:1}
+.ladder-steps .barrow .fill{background:var(--cool);width:0}
+.ladder-steps .barrow:first-child .fill{background:#7d8086}
+.ladder-steps .barrow.last .fill{background:var(--accent)}
+.ladder-nav{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.ladder-nav button{min-height:40px;padding:0 18px;border-radius:30px;border:1px solid #515356;font-size:.9rem}
+.ladder-nav button:hover{background:#28282b;border-color:var(--dim)}
+.ladder-nav button.primary{background:var(--accent);border-color:var(--accent);color:#151312;font-weight:650}
+.ladder-nav button.primary:hover{background:#ff8261}
+.ladder-nav button[disabled]{opacity:.35;cursor:default}
+#ladder-read{min-height:4.7em;margin-top:16px;font-size:1rem}
+.ladder{margin:40px 0 56px}
+.inset h3+p{margin-top:14px}
+.fold-chart{margin:22px 0 24px;max-width:640px}
+.fold-chart .toggle{margin-bottom:10px}
+#weak-bars .barrow,#words-bars .barrow,#paths-bars .barrow{grid-template-columns:200px 1fr 72px}
+#weak-bars .barrow:nth-child(1) .fill{background:var(--cool)}
+#weak-bars .barrow:nth-child(3) .fill{background:#7d8086}
+#words-bars .barrow:nth-child(1) .fill{background:#7d8086}
+#words-bars .barrow:nth-child(2) .fill{background:var(--cool)}
+#paths-bars .barrow:nth-child(1) .fill{background:var(--cool)}
+.close-fig{margin:30px auto 0;max-width:720px;text-align:left}
+details .fold-chart p.note{font-size:.77rem;line-height:1.55;margin-top:12px}
+@media(max-width:820px){.inset>figure{margin-top:30px}}
+@media(max-width:600px){.ladder-steps .barrow,#weak-bars .barrow,#words-bars .barrow,#paths-bars .barrow{grid-template-columns:112px 1fr 58px}.ladder-steps .barrow span,#weak-bars .barrow span,#words-bars .barrow span,#paths-bars .barrow span{font-size:.8rem}}
 </style>
 </head>
 <body>
@@ -395,6 +433,7 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
  </div>
  <details><summary>Do the words of the hyperlink help?</summary>
   <p>We also measured 86 text properties of each original hyperlink, including its length, VADER sentiment and LIWC categories such as anger and swearing. On their own, they rank hyperlinks little better than the training rate of 0.95%. The best PR-AUC is 0.0135, for the number of distinct stopwords. Counting the negative hyperlinks B sent to A in the past month gives 0.2290.</p>
+  <figure class="fold-chart"><div class="caption">PR-AUC of a single ranking · Training</div><div id="words-bars" class="chart"></div></figure>
   <p>The logistic regression benchmark uses all 86 properties. The full model keeps the sentiment and location of the original hyperlink but none of the text properties. The compact and extended models keep four of them. <span class="mini">C.3.3–C.3.4 · E</span></p>
  </details>
 </section>
@@ -416,8 +455,23 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
    <figcaption class="note"><span id="history-note"></span><br>Each rate uses all original hyperlinks in that group. <span id="round-scale"></span></figcaption>
   </figure>
  </div>
+ <div class="inset">
+  <div>
+   <h3>A small group, <em>a large share.</em></h3>
+   <p>Both bars cover the validation period. The orange part is the hyperlinks that follow an earlier round in the same direction. Select a part to see the counts.</p>
+  </div>
+  <figure>
+   <div class="share" id="share">
+    <div class="share-row"><div class="lbl"><span>All validation hyperlinks</span><b>4.55%</b></div><div class="share-bar"><button type="button" class="in" data-w="4.55" data-t="&lt;strong&gt;6,328 of 138,941&lt;/strong&gt; validation hyperlinks followed an earlier round in the same direction."></button><button type="button" class="out" data-w="95.45" data-t="&lt;strong&gt;132,613&lt;/strong&gt; validation hyperlinks had no earlier round in the same direction."></button></div></div>
+    <div class="share-row"><div class="lbl"><span>Positive cases</span><b>44.01%</b></div><div class="share-bar"><button type="button" class="in" data-w="44.01" data-t="&lt;strong&gt;757 of 1,720&lt;/strong&gt; positive cases followed an earlier round in the same direction."></button><button type="button" class="out" data-w="55.99" data-t="&lt;strong&gt;963 of 1,720&lt;/strong&gt; positive cases had no earlier round in the same direction."></button></div></div>
+   </div>
+   <p id="share-read" aria-live="polite">Fewer than 1 in 20 hyperlinks follow an earlier round, yet they account for 44 of every 100 positive cases.</p>
+   <figcaption class="note">Validation · 138,941 original hyperlinks, 1,720 positive cases · C.1.10</figcaption>
+  </figure>
+ </div>
  <details><summary>Does the wider network help?</summary>
   <p>A third subreddit can connect the two, with B linking to C and C linking to A. Weighted by inverse PageRank, the count of such paths gives the strongest individual ranking among the network features (PR-AUC 0.1426). Yet much of it repeats the pair’s history. In the quarter with the highest path scores, B had already linked negatively to A in <strong>29.62%</strong> of cases, against 1.31% in the lowest. Adding this count lowers the full ensemble’s test PR-AUC from 0.2961 to 0.2916.</p>
+  <figure class="fold-chart"><div class="toggle" id="pathMode" role="group" aria-label="Compare path-score quarters"><button aria-pressed="true">B already linked negatively</button><button aria-pressed="false">Negative reverse link</button><button aria-pressed="false">First contact</button></div><div id="paths-bars" class="chart"></div><p class="note" id="paths-copy" aria-live="polite"></p></figure>
   <p>When B had sent no link to A in the preceding month, the negative reverse-link rate was <strong>0.74%</strong> within a network neighbourhood and <strong>0.29%</strong> across neighbourhoods. When B had recently linked to A, the comparison reversed (7.72% and 9.90%).</p>
   <p>We also grouped subreddits by how they link. The rates varied by group. Yet adding B’s role, a shared neighbourhood, links involving other partners or earlier rounds separately to a 19-feature logistic regression gave no improvement in validation PR-AUC. These differences were small, and we have no independent test estimates for them. <span class="mini">C.2.1 · C.2.5 · C.4.2 · D.1.6 · D.1.9</span></p>
  </details>
@@ -447,9 +501,22 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
  <div class="eyebrow">Prediction</div>
  <h2 id="pred-title">How often will B <em>link back?</em></h2>
  <p class="takeaway">For all three classifiers, estimating the number of reverse links gives the best test ranking of negative reverse links.</p>
+ <div class="inset ladder">
+  <div>
+   <h3>What does each piece of <em>information add?</em></h3>
+   <p>We first fit a logistic regression that sees only the original hyperlink: its sentiment, location and 86 text properties. It reaches a test PR-AUC of 0.0181. Adding the compact history and a path count raises it to <strong>0.2506</strong>.</p>
+   <p>Step through the models to see where the gain comes from.</p>
+  </div>
+  <figure>
+   <div class="caption">Test PR-AUC</div>
+   <div class="ladder-steps" id="ladder"></div>
+   <div class="ladder-nav"><button type="button" id="ladder-back">Back</button><button type="button" class="primary" id="ladder-next">Add the original hyperlink</button></div>
+   <p id="ladder-read" aria-live="polite"></p>
+   <figcaption class="note">Test · 163,289 original hyperlinks · B.1 · D.1.1 · D.1.5<br>Higher PR-AUC means a better ranking. The scale runs from 0 to 0.30.</figcaption>
+  </figure>
+ </div>
  <div class="pred-grid">
   <div>
-   <p>We first fit a logistic regression that sees only the original hyperlink: its sentiment, location and 86 text properties. It reaches a test PR-AUC of 0.0181. Adding the compact history and a path count raises it to <strong>0.2506</strong>.</p>
    <p>Can the two steps from the sentiment chapter help us predict a negative reverse link?</p>
    <p>We compare a direct prediction with a two-stage approach. In the latter, we multiply the chance of a response by the chance of a negative link given a response. The two questions draw on different evidence: only 14 of the 40 leading features appear in both rankings.</p>
    <p>One reverse link gives B one opportunity to link negatively. Ten give it ten. We therefore estimate the probabilities of <strong>zero, one, two or at least three</strong> reverse links. We weight the risk of a negative link in each group by its predicted probability.</p>
@@ -536,6 +603,11 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
  <p class="takeaway">At first contact, there is little to rank by.</p>
  <p>At first contact, we have little to go on. Only 80 of the 52,324 first contacts in the test period received a negative reverse link. The selected ensemble reaches a PR-AUC of 0.0161 on this group.</p>
  <p>A held-out subreddit is a different case. We removed every training hyperlink involving a group of targets but kept their public histories. Pooled over five such groups, the full ensemble reaches a test PR-AUC of <strong>0.2873</strong>, compared with 0.2961 when training could include those targets. Excluding a group also reduces the training sample, so we cannot attribute the entire gap to unfamiliar targets. <span class="mini">D.2.1–D.2.2</span></p>
+ <figure class="close-fig">
+  <div class="caption">Test PR-AUC</div>
+  <div id="weak-bars" class="chart"></div>
+  <figcaption class="note">Test · D.1.5 · D.2.1–D.2.2<br>The first two rows use the full ensemble on all 163,289 test hyperlinks. The third uses the selected ensemble on the 52,324 first contacts, where a random order scores about 0.0015. The scale runs from 0 to 0.30.</figcaption>
+ </figure>
  <h3>What the evidence supports</h3>
  <ol class="recap">
   <li><strong>History comes first.</strong> The negative hyperlinks B has already sent to A give the strongest signal. On validation, the 4.55% of hyperlinks that follow an earlier round account for 44.01% of the positive cases, and the pattern holds in narrower samples.</li>
@@ -635,6 +707,41 @@ controls('modelMode',bars('model-bars',['Direct prediction','Two stages','Respon
  'Gradient boosting gains the most from estimating how many times B will link back.',
  'The convolutional neural network leads for direct prediction. With response counts, its score is close to that of gradient boosting (0.2868).',
  'For the random forest, estimating the number of reverse links also gives the highest score of the three approaches.']);
+
+// C.1.10. Share of validation hyperlinks vs share of positive cases after an earlier round.
+(()=>{
+ const root=$('share'), read=$('share-read'), idle=read.innerHTML, parts=[...root.querySelectorAll('.share-bar button')];
+ const grow=()=>parts.forEach(b=>b.style.width=b.dataset.w+'%');
+ if('IntersectionObserver' in window) new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){grow();o.disconnect()}},{threshold:.3}).observe(root); else grow();
+ parts.forEach(b=>{b.setAttribute('aria-label',b.dataset.t.replace(/<[^>]+>/g,''));
+  const on=()=>{read.innerHTML=b.dataset.t;parts.forEach(o=>o.style.opacity=o===b?1:.45)};
+  b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('click',on);});
+ const off=()=>{read.innerHTML=idle;parts.forEach(o=>o.style.opacity=1)};
+ root.addEventListener('pointerleave',off);root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))off()});
+})();
+// B.1, D.1.1 and D.1.5. Each step adds information; a random order scores the share of positive cases.
+(()=>{
+ const steps=[
+  ['Random order',0.0107,'A random order scores about <strong>0.0107</strong>, the share of test hyperlinks that are positive cases (1,741 of 163,289).','Add the original hyperlink'],
+  ['Original hyperlink only',0.0181,'A logistic regression that sees only the original hyperlink reaches <strong>0.0181</strong>. It uses the link’s sentiment, location and 86 text properties.','Add the pair’s history'],
+  ['+ history and a path count',0.2506,'Adding the compact history and a path count raises the same logistic regression to <strong>0.2506</strong>, almost fourteen times the score of the link alone.','Add more features and models'],
+  ['Selected ensemble',0.2960,'The ensemble selected on validation reaches <strong>0.2960</strong>. The history step accounts for most of the gain.',null]];
+ const box=$('ladder'), next=$('ladder-next'), back=$('ladder-back'), read=$('ladder-read'); let at=0;
+ const rows=steps.map(([name,v],i)=>{const r=document.createElement('div');r.className='barrow'+(i===steps.length-1?' last':'');
+  r.innerHTML='<span></span><div class="track"><i class="fill"></i></div><b></b>';r.firstChild.textContent=name;r.lastChild.textContent=v.toFixed(4);box.appendChild(r);return r});
+ function show(n){at=n;rows.forEach((r,i)=>{r.classList.toggle('on',i<=n);r.querySelector('.fill').style.width=i<=n?(100*steps[i][1]/.30)+'%':'0'});
+  read.innerHTML=steps[n][2]; back.disabled=n===0; next.textContent=steps[n][3]||'Start again';}
+ next.onclick=()=>show(at<steps.length-1?at+1:0); back.onclick=()=>show(Math.max(0,at-1)); show(0);
+})();
+// D.1.5 and D.2.1-D.2.2. Where is the model weaker?
+bars('weak-bars',['All test hyperlinks','Held-out targets, pooled','First contacts'],[[.2961,.2873,.0161]],.30,v=>v.toFixed(4))(0);
+// C.3.3-C.3.4 and C.1.8. Single rankings on training; the training rate is what a random order scores.
+bars('words-bars',['Random order (training rate)','Best text property: distinct stopwords','Negative links from B to A, past month'],[[.0095,.0135,.2290]],.25,v=>v.toFixed(4))(0);
+// C.2.1. Lowest vs highest quarter of positive PageRank-weighted path scores.
+controls('pathMode',bars('paths-bars',['Lowest quarter of path scores','Highest quarter of path scores'],[[1.31,29.62],[.32,5.41],[34.76,3.70]],35,pct),'paths-copy',[
+ 'Share of hyperlinks where B had already linked negatively to A. High path scores mostly mark pairs that already share a history. Training · C.2.1',
+ 'Negative reverse-link rate in each quarter. Training · C.2.1',
+ 'Share of hyperlinks that are first contacts. Training · C.2.1']);
 
 // D.1.11. Each source contributes one row. All 71 original links share a single later post.
 const nfl=Object.entries({"minnesotavikings": 7, "browns": 5, "ravens": 4, "oaklandraiders": 4, "miamidolphins": 4, "steelers": 4, "detroitlions": 4, "chargers": 3, "buccaneers": 3, "nygiants": 3, "buffalobills": 3, "patriots": 2, "texans": 2, "tennesseetitans": 2, "kansascitychiefs": 2, "panthers": 2, "greenbaypackers": 2, "falcons": 2, "eagles": 2, "cowboys": 2, "colts": 2, "nyjets": 2, "seahawks": 1, "49ers": 1, "redskins": 1, "bengals": 1, "saints": 1});
